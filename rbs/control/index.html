@@ -68,6 +68,7 @@
     var lastAlert = "";
     var syncing = false;
     var skew = 0;
+    var gotClock = false;
 
     function pad(n) { return String(n).padStart(2, "0"); }
     function format(ms) {
@@ -112,7 +113,8 @@
     }
     function syncPush() {
       saveLocal();
-      fetch(APPS_SCRIPT_URL + "?action=saveState&payload=" + encodeURIComponent(JSON.stringify({ cues: cues, clock: clock, workName: workName }))).catch(function() {});
+      var body = encodeURIComponent(JSON.stringify({ cues: cues, clock: clock, workName: workName }));
+      fetch(APPS_SCRIPT_URL + "?action=saveState&payload=" + body).catch(function() {});
     }
     function syncPull(done) {
       if (syncing) { if (done) done(); return; }
@@ -134,7 +136,7 @@
             var empty = !state.workName && !(state.cues && state.cues.length);
             if (state.workName) workName = state.workName;
             if (Array.isArray(state.cues) && state.cues.length) cues = state.cues;
-            if (state.clock) clock = state.clock;
+            if (state.clock) { clock = state.clock; gotClock = true; }
             saveLocal();
             if (empty) syncPush();
           }
@@ -183,15 +185,24 @@
       document.getElementById("app").innerHTML =
         '<div class="clock" id="clock">' + text + '</div>' +
         '<div class="controls"><button onclick="startClock()">開始</button><button class="ghost" onclick="pauseClock()">暫停</button><button class="warn" onclick="resetClock()">重設 00:00</button></div>' +
-        '<div class="card"><div class="meta">由 00:00 開始。燈光、Spotlight、Sound 會跟隨這個時間。</div></div>';
+        '<div class="card"><div class="meta">由 00:00 開始。其他裝置會在幾秒內跟上同一個時間。</div></div>';
     }
-    function startClock() { if (!clock.running) { clock.running = true; clock.startedAt = serverNow(); syncPush(); } }
+    function startClock() {
+      if (!clock.running) {
+        clock.running = true;
+        clock.startedAt = serverNow();
+        syncPush();
+        setTimeout(syncPush, 400);
+        setTimeout(syncPush, 900);
+      }
+    }
     function pauseClock() { if (clock.running) { clock.base = nowMs(); clock.running = false; syncPush(); } }
     function resetClock() { clock = { running: false, base: 0, startedAt: 0 }; syncPush(); renderTimecode(); }
     function renderCrew() {
       var current = nowMs();
       var mine = cues.filter(function(c) { return c.dept === role; }).sort(function(a, b) { return parseTime(a.time) - parseTime(b.time); });
-      var html = '<div class="clock" id="clock">' + format(current) + '</div>';
+      var html = '<div class="clock" id="clock">' + (gotClock ? format(current) : "同步中") + '</div>';
+      if (!gotClock) html += '<div class="card">正在等待主機時間。主機開始後，這裡會直接顯示主機的秒數。</div>';
       if (!mine.length) html += '<div class="card">暫時沒有你的提示</div>';
       mine.forEach(function(c) {
         var diff = parseTime(c.time) - current;
@@ -234,7 +245,10 @@
     loadLocal();
     renderHome();
     syncPull(function() { if (!role) renderHome(); });
-    setInterval(function() { if (role && role !== "timecode") syncPull(function() { if (role !== "admin") render(true); }); }, 1000);
+    setInterval(function() {
+      if (role === "timecode" && clock.running) syncPush();
+      if (role && role !== "timecode") syncPull(function() { if (role !== "admin") render(true); });
+    }, 700);
   </script>
 </body>
 </html>
