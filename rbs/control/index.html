@@ -20,8 +20,8 @@
     .work { background: #fff; border: 1px solid #d5dce6; border-top: 4px solid #10243f; padding: 16px; margin-bottom: 12px; }
     .work .name { font-size: 24px; font-weight: 700; line-height: 1.3; }
     .roles { display: grid; gap: 10px; }
-    .role { background: #fff; border: 1px solid #d5dce6; border-left: 4px solid #10243f; padding: 16px; text-align: left; cursor: pointer; }
-    .role b { display: block; font-size: 18px; }
+    .role { background: #fff; color: #10243f; border: 1px solid #d5dce6; border-left: 4px solid #10243f; padding: 16px; text-align: left; cursor: pointer; }
+    .role b { display: block; color: #10243f; font-size: 20px; font-weight: 700; margin-bottom: 4px; }
     .meta { color: #5b6b80; font-size: 13px; }
     .clock { font-variant-numeric: tabular-nums; font-size: 64px; font-weight: 700; letter-spacing: 1px; text-align: center; background: #10243f; color: #fff; padding: 18px 8px; }
     .controls, .actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
@@ -62,9 +62,11 @@
     var clock = { running: false, base: 0, startedAt: 0 };
     var timer = null;
     var lastAlert = "";
+    var lastScrollId = "";
     var syncing = false;
     var skew = 0;
     var gotClock = false;
+    var clockReady = false;
 
     function pad(n) { return String(n).padStart(2, "0"); }
     function format(ms) {
@@ -109,7 +111,10 @@
     }
     function syncPush(full) {
       saveLocal();
-      var payload = full ? { cues: cues, clock: clock, workName: workName } : { clock: clock };
+      var payload = { workName: workName };
+      if (full) payload.cues = cues;
+      if (role === "timecode" && (clockReady || full === "clock")) payload.clock = clock;
+      if (!payload.cues && !payload.clock) return;
       fetch(APPS_SCRIPT_URL + "?action=saveState&payload=" + encodeURIComponent(JSON.stringify(payload))).catch(function() {});
     }
     function syncPull(done) {
@@ -132,6 +137,7 @@
             if (state.workName) workName = state.workName;
             if (Array.isArray(state.cues)) cues = state.cues;
             if (state.clock) { clock = state.clock; gotClock = true; }
+            clockReady = true;
             saveLocal();
           }
         }).catch(function() {}).finally(finish);
@@ -182,10 +188,11 @@
         '<div class="card"><div class="meta">由 00:00 開始。其他裝置會在幾秒內跟上同一個時間。</div></div>';
     }
     function pushSoon() {
-      syncPush(false);
-      setTimeout(function() { syncPush(false); }, 300);
-      setTimeout(function() { syncPush(false); }, 700);
-      setTimeout(function() { syncPush(false); }, 1200);
+      clockReady = true;
+      syncPush("clock");
+      setTimeout(function() { syncPush("clock"); }, 300);
+      setTimeout(function() { syncPush("clock"); }, 700);
+      setTimeout(function() { syncPush("clock"); }, 1200);
     }
     function startClock() {
       if (!clock.running) {
@@ -211,7 +218,7 @@
       var mine = cues.filter(function(c) { return c.dept === role; }).sort(function(a, b) { return parseTime(a.time) - parseTime(b.time); });
       var activeId = "";
       var html = '<div class="split"><div><div class="clock" id="clock">' + (gotClock ? format(current) : "同步中") + '</div>';
-      html += '<div class="card"><b>' + ROLE_LABEL[role] + '</b><div class="meta">' + (gotClock ? "跟隨主機時間" : "正在等待主機時間") + '</div></div></div><div class="cue-list" id="cueList">';
+      html += '<div class="card"><div class="meta">工作名稱</div><b>' + esc(workName || "未設定") + '</b><div class="meta">' + ROLE_LABEL[role] + ' · ' + (gotClock ? "跟隨主機時間" : "正在等待主機時間") + '</div></div></div><div class="cue-list" id="cueList">';
       if (!mine.length) html += '<div class="card">暫時沒有你的提示</div>';
       mine.forEach(function(c) {
         var diff = parseTime(c.time) - current;
@@ -227,9 +234,11 @@
       });
       html += '</div></div>';
       document.getElementById("app").innerHTML = html;
-      if (activeId) {
+      if (activeId && activeId !== lastScrollId) {
+        lastScrollId = activeId;
         var el = document.getElementById("cue-" + activeId);
-        if (el) el.scrollIntoView({ block: "center", behavior: "smooth" });
+        var list = document.getElementById("cueList");
+        if (el && list) list.scrollTop = el.offsetTop - 12;
       }
     }
     function renderAdmin() {
@@ -285,7 +294,7 @@
     renderHome();
     syncPull(function() { if (!role) renderHome(); });
     setInterval(function() {
-      if (role === "timecode") syncPush(false);
+      if (role === "timecode" && clockReady) syncPush("clock");
       if (role && role !== "timecode") syncPull(function() { if (role !== "admin") render(true); });
     }, 700);
   </script>
