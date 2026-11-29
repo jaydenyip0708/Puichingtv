@@ -4,54 +4,56 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>26/27學年 第七屆紅藍舞台報名表</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; }
-    body { margin: 0; background: #f3f5f8; color: #10243f; font-family: "PingFang HK", "Noto Sans TC", "Microsoft JhengHei", Arial, sans-serif; font-size: 16px; line-height: 1.65; }
-    .top { background: #10243f; color: #fff; }
-    .top-inner { max-width: 760px; margin: 0 auto; padding: 22px 20px 20px; }
-    .kicker { margin: 0 0 6px; font-size: 13px; letter-spacing: .08em; opacity: .8; }
-    h1 { font-size: 26px; line-height: 1.3; margin: 0; font-weight: 700; }
-    .sub { margin: 6px 0 0; font-size: 15px; opacity: .9; }
-    .wrap { max-width: 760px; margin: 0 auto; padding: 18px 16px 48px; }
-    .panel { background: #fff; border: 1px solid #d7dee8; margin-bottom: 14px; }
-    .panel-h { background: #10243f; color: #fff; font-size: 15px; font-weight: 700; padding: 8px 16px; }
-    .panel-b { padding: 16px; }
-    .facts { width: 100%; border-collapse: collapse; }
-    .facts th, .facts td { text-align: left; padding: 8px 0; border-bottom: 1px solid #e6ebf2; vertical-align: top; }
-    .facts th { width: 88px; color: #5b6b80; font-weight: 600; }
+    body { margin: 0; background: #f4f6f8; color: #202124; font-family: Roboto, "Noto Sans TC", "PingFang HK", "Microsoft JhengHei", Arial, sans-serif; font-size: 16px; line-height: 1.5; }
+    .wrap { max-width: 640px; margin: 12px auto 48px; padding: 0 12px; }
+    .top { background: transparent; }
+    .top-inner { background: #fff; border-radius: 8px; border-top: 10px solid #10243f; box-shadow: 0 2px 1px -1px rgba(0,0,0,.2), 0 1px 1px rgba(0,0,0,.14), 0 1px 3px rgba(0,0,0,.12); padding: 22px 24px 18px; }
+    .kicker { margin: 0 0 6px; color: #10243f; font-size: 13px; font-weight: 500; letter-spacing: 0; }
+    h1 { font-size: 32px; line-height: 1.25; margin: 0; font-weight: 400; color: #202124; }
+    .sub { margin: 8px 0 0; color: #202124; font-size: 14px; }
+    .panel { background: #fff; border: none; border-radius: 8px; margin-bottom: 12px; box-shadow: 0 2px 1px -1px rgba(0,0,0,.2), 0 1px 1px rgba(0,0,0,.14), 0 1px 3px rgba(0,0,0,.12); }
+    .panel-h { background: transparent; color: #202124; font-size: 16px; font-weight: 500; padding: 20px 24px 0; }
+    .panel-b { padding: 8px 24px 22px; }
+    .facts { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    .facts th, .facts td { text-align: left; padding: 7px 0; border-bottom: 1px solid #e0e0e0; vertical-align: top; font-weight: 400; }
+    .facts th { width: 72px; color: #5f6368; }
     .facts tr:last-child th, .facts tr:last-child td { border-bottom: none; }
-    .copy { margin: 0; }
-    .rule { border-left: 4px solid #10243f; background: #f7f9fc; padding: 10px 12px; margin: 0; font-weight: 700; }
-    label.field { display: block; font-weight: 700; margin: 0 0 6px; }
-    .req { color: #b42318; margin-left: 2px; }
-    .hint { display: block; font-weight: 400; color: #5b6b80; font-size: 13px; margin-top: 2px; }
-    .row { margin-bottom: 16px; }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-    input[type="text"], input[type="tel"], textarea { width: 100%; border: 1px solid #c5ceda; padding: 9px 10px; font-size: 16px; font-family: inherit; background: #fff; color: #111; }
-    input:focus, textarea:focus { outline: 2px solid #10243f; outline-offset: 0; border-color: #10243f; }
-    textarea { min-height: 88px; }
-    .checks { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; }
-    .check { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
-    .check input { width: 16px; height: 16px; accent-color: #10243f; }
-    .other { grid-column: 1 / -1; }
-    .other input[type="text"] { flex: 1; }
-    #googleLogin { width: 100%; max-width: 360px; border: 1px solid #c5ceda; background: #fff; color: #3c4043; padding: 12px 16px; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer; }
+    .copy { margin: 8px 0 12px; }
+    .rule { border-left: 4px solid #10243f; background: #f8f9fa; padding: 10px 12px; margin: 0; font-weight: 500; border-radius: 0 4px 4px 0; }
+    label.field { display: block; font-weight: 500; margin: 0 0 8px; font-size: 16px; }
+    .req { color: #d93025; margin-left: 2px; }
+    .hint { display: block; font-weight: 400; color: #5f6368; font-size: 12px; margin-top: 2px; }
+    .row { margin: 18px 0; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    input[type="text"], input[type="tel"], textarea { width: 100%; border: none; border-bottom: 1px solid #dadce0; padding: 8px 0; font-size: 16px; font-family: inherit; background: transparent; color: #202124; border-radius: 0; }
+    input:focus, textarea:focus { outline: none; border-bottom: 2px solid #10243f; }
+    textarea { min-height: 72px; }
+    .checks { display: block; }
+    .check { display: flex; align-items: center; gap: 12px; margin: 10px 0; font-size: 14px; }
+    .check input { width: 18px; height: 18px; accent-color: #10243f; }
+    .other { display: flex; }
+    .other input[type="text"] { flex: 1; margin-left: 8px; }
+    #googleLogin { width: 100%; max-width: none; border: 1px solid #dadce0; background: #fff; color: #3c4043; border-radius: 4px; padding: 10px 16px; font-size: 14px; display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer; }
     #form { display: none; }
-    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
-    #submitBtn, #newBtn { background: #10243f; color: #fff; border: 1px solid #10243f; padding: 10px 18px; font-size: 16px; cursor: pointer; }
-    #newBtn { background: #fff; color: #10243f; }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
+    #submitBtn, #newBtn { background: #10243f; color: #fff; border: none; border-radius: 4px; padding: 10px 24px; font-size: 14px; font-weight: 500; cursor: pointer; }
+    #newBtn { background: #fff; color: #10243f; border: 1px solid #dadce0; }
     button:disabled { opacity: .5; }
-    .msg { display: none; margin-top: 12px; padding: 12px; border: 1px solid #10243f; background: #fff; }
+    .msg { display: none; margin-top: 12px; padding: 12px; border-radius: 4px; background: #fce8e6; color: #c5221f; }
     .msg.show { display: block; }
-    .msg.err { border-color: #b42318; color: #b42318; font-weight: 700; }
-    .status { display: none; border: 1px solid #10243f; background: #fff; padding: 10px 12px; margin: 0 0 14px; }
+    .msg.err { background: #fce8e6; color: #c5221f; font-weight: 500; }
+    .status { display: none; background: #fff; border-radius: 8px; box-shadow: 0 1px 2px rgba(0,0,0,.15); padding: 12px 16px; margin: 0 0 12px; color: #202124; }
     .status.show { display: block; }
-    .account { margin-top: 10px; color: #10243f; }
-    .foot { color: #5b6b80; font-size: 13px; margin: 8px 0 0; }
+    .account { margin-top: 10px; color: #5f6368; font-size: 14px; }
+    .foot { color: #5f6368; font-size: 12px; margin: 12px 0 0; }
     @media (max-width: 640px) {
-      h1 { font-size: 22px; }
-      .grid, .checks { grid-template-columns: 1fr; }
-      .actions button { width: 100%; }
+      h1 { font-size: 24px; }
+      .grid { grid-template-columns: 1fr; }
+      .top-inner, .panel-b { padding-left: 16px; padding-right: 16px; }
     }
   </style>
 </head>
