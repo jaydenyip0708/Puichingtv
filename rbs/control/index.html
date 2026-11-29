@@ -94,7 +94,6 @@
     }
     function loadLocal() {
       try { var saved = JSON.parse(localStorage.getItem("rb_cues")); if (saved && saved.length) cues = saved; } catch (e) {}
-      try { clock = JSON.parse(localStorage.getItem("rb_clock")) || clock; } catch (e) {}
       workName = localStorage.getItem("rb_work") || workName;
     }
     function beep() {
@@ -109,13 +108,27 @@
         setTimeout(function() { o.stop(); ctx.close(); }, 180);
       } catch (e) {}
     }
+    function applyState(res) {
+      if (!res || !res.success) return;
+      if (res.serverNow) skew = Number(res.serverNow) - Date.now();
+      var state = res.state || {};
+      if (state.workName) workName = state.workName;
+      if (Array.isArray(state.cues)) cues = state.cues;
+      if (state.clock) { clock = state.clock; gotClock = true; }
+      clockReady = true;
+      saveLocal();
+    }
     function syncPush(full) {
       saveLocal();
       var payload = { workName: workName };
       if (full) payload.cues = cues;
-      if (role === "timecode" && (clockReady || full === "clock")) payload.clock = clock;
-      if (!payload.cues && !payload.clock) return;
       fetch(APPS_SCRIPT_URL + "?action=saveState&payload=" + encodeURIComponent(JSON.stringify(payload))).catch(function() {});
+    }
+    function sendClock(cmd) {
+      fetch(APPS_SCRIPT_URL + "?action=clock&cmd=" + cmd)
+        .then(function(r) { return r.json(); })
+        .then(function(res) { applyState(res); render(true); })
+        .catch(function() {});
     }
     function syncPull(done) {
       if (syncing) { if (done) done(); return; }
@@ -131,15 +144,7 @@
       fetch(APPS_SCRIPT_URL + "?action=getState")
         .then(function(r) { return r.json(); })
         .then(function(res) {
-          if (res && res.success) {
-            if (res.serverNow) skew = Number(res.serverNow) - Date.now();
-            var state = res.state || {};
-            if (state.workName) workName = state.workName;
-            if (Array.isArray(state.cues)) cues = state.cues;
-            if (state.clock) { clock = state.clock; gotClock = true; }
-            clockReady = true;
-            saveLocal();
-          }
+          applyState(res);
         }).catch(function() {}).finally(finish);
     }
     function backHome() {
@@ -187,32 +192,9 @@
         '<div class="controls"><button onclick="startClock()">開始</button><button class="ghost" onclick="pauseClock()">暫停</button><button class="warn" onclick="resetClock()">重設 00:00</button></div>' +
         '<div class="card"><div class="meta">由 00:00 開始。其他裝置會在幾秒內跟上同一個時間。</div></div>';
     }
-    function pushSoon() {
-      clockReady = true;
-      syncPush("clock");
-      setTimeout(function() { syncPush("clock"); }, 300);
-      setTimeout(function() { syncPush("clock"); }, 700);
-      setTimeout(function() { syncPush("clock"); }, 1200);
-    }
-    function startClock() {
-      if (!clock.running) {
-        clock.running = true;
-        clock.startedAt = serverNow();
-        pushSoon();
-      }
-    }
-    function pauseClock() {
-      if (clock.running) {
-        clock.base = nowMs();
-        clock.running = false;
-        pushSoon();
-      }
-    }
-    function resetClock() {
-      clock = { running: false, base: 0, startedAt: 0 };
-      pushSoon();
-      renderTimecode();
-    }
+    function startClock() { sendClock("start"); }
+    function pauseClock() { sendClock("pause"); }
+    function resetClock() { sendClock("reset"); }
     function renderCrew() {
       var current = nowMs();
       var mine = cues.filter(function(c) { return c.dept === role; }).sort(function(a, b) { return parseTime(a.time) - parseTime(b.time); });
@@ -294,8 +276,7 @@
     renderHome();
     syncPull(function() { if (!role) renderHome(); });
     setInterval(function() {
-      if (role === "timecode" && clockReady) syncPush("clock");
-      if (role && role !== "timecode") syncPull(function() { if (role !== "admin") render(true); });
+      if (role && role !== "admin") syncPull(function() { render(true); });
     }, 700);
   </script>
 </body>
