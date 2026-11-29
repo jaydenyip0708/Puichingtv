@@ -6,27 +6,27 @@
   <title>紅藍舞台 提示系統</title>
   <style>
     * { box-sizing: border-box; }
-    body { margin: 0; background: #eef2f6; color: #10243f; font-family: "PingFang HK", "Noto Sans TC", "Microsoft JhengHei", Arial, sans-serif; }
-    .top { background: #10243f; color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; }
+    body { margin: 0; background: #eef2f6; color: #111111; font-family: "PingFang HK", "Noto Sans TC", "Microsoft JhengHei", Arial, sans-serif; }
+    .top { background: #111111; color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; }
     h1 { font-size: 18px; margin: 0; }
     button, input, select, textarea { font-family: inherit; }
     .wrap { max-width: 1100px; margin: 0 auto; padding: 16px; }
     .split { display: grid; grid-template-columns: 280px 1fr; gap: 12px; align-items: start; }
-    .cue-list { max-height: calc(100vh - 120px); overflow: auto; }
+    .cue-list { max-height: calc(100vh - 120px); overflow: auto; scroll-behavior: auto; }
     .soon15 { background: #fff7d6; border-left: 6px solid #d4a017; }
     .flash { background: #ffe4e4; border-left: 6px solid #b42318; animation: flash 0.6s steps(2) infinite; }
     .past { background: #f3f4f6; color: #9aa3af; }
     @keyframes flash { 50% { background: #b42318; color: #fff; } }
-    .work { background: #fff; border: 1px solid #d5dce6; border-top: 4px solid #10243f; padding: 16px; margin-bottom: 12px; }
+    .work { background: #fff; border: 1px solid #d5dce6; border-top: 4px solid #111111; padding: 16px; margin-bottom: 12px; }
     .work .name { font-size: 24px; font-weight: 700; line-height: 1.3; }
     .roles { display: grid; gap: 10px; }
-    .role { background: #fff; color: #10243f; border: 1px solid #d5dce6; border-left: 4px solid #10243f; padding: 16px; text-align: left; cursor: pointer; }
-    .role b { display: block; color: #10243f; font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+    .role { background: #fff; color: #111111; border: 1px solid #d5dce6; border-left: 4px solid #111111; padding: 16px; text-align: left; cursor: pointer; }
+    .role b { display: block; color: #111111; font-size: 20px; font-weight: 700; margin-bottom: 4px; }
     .meta { color: #5b6b80; font-size: 13px; }
-    .clock { font-variant-numeric: tabular-nums; font-size: 64px; font-weight: 700; letter-spacing: 1px; text-align: center; background: #10243f; color: #fff; padding: 18px 8px; }
+    .clock { font-variant-numeric: tabular-nums; font-size: 64px; font-weight: 700; letter-spacing: 1px; text-align: center; background: #111111; color: #fff; padding: 18px 8px; }
     .controls, .actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
-    button { background: #10243f; color: #fff; border: 1px solid #10243f; padding: 10px 14px; font-size: 15px; font-weight: 700; cursor: pointer; }
-    button.ghost { background: #fff; color: #10243f; }
+    button { background: #111111; color: #fff; border: 1px solid #111111; padding: 10px 14px; font-size: 15px; font-weight: 700; cursor: pointer; }
+    button.ghost { background: #fff; color: #111111; }
     button.warn { background: #b42318; border-color: #b42318; }
     .card { background: #fff; border: 1px solid #d5dce6; padding: 14px; margin-bottom: 10px; }
     .now { border-left: 6px solid #b42318; background: #fff5f5; }
@@ -216,11 +216,11 @@
       });
       html += '</div></div>';
       document.getElementById("app").innerHTML = html;
-      if (activeId && activeId !== lastScrollId) {
-        lastScrollId = activeId;
-        var el = document.getElementById("cue-" + activeId);
-        var list = document.getElementById("cueList");
-        if (el && list) list.scrollTop = el.offsetTop - 12;
+      var list = document.getElementById("cueList");
+      var el = activeId ? document.getElementById("cue-" + activeId) : null;
+      if (el && list) {
+        var top = el.getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop;
+        list.scrollTop = Math.max(0, top - 8);
       }
     }
     function renderAdmin() {
