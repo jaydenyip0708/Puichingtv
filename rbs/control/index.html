@@ -123,12 +123,13 @@
         .then(function(res) {
           if (res && res.success) {
             if (res.serverNow) skew = Number(res.serverNow) - Date.now();
-            if (res.state) {
-              if (Array.isArray(res.state.cues) && res.state.cues.length) cues = res.state.cues;
-              if (res.state.clock) clock = res.state.clock;
-              if (res.state.workName) workName = res.state.workName;
-              saveLocal();
-            }
+            var state = res.state || {};
+            var empty = !state.workName && !(state.cues && state.cues.length);
+            if (state.workName) workName = state.workName;
+            if (Array.isArray(state.cues) && state.cues.length) cues = state.cues;
+            if (state.clock) clock = state.clock;
+            saveLocal();
+            if (empty) syncPush();
           }
         }).catch(function() {}).finally(finish);
     }
