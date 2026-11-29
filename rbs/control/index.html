@@ -110,6 +110,14 @@
     function syncPull(done) {
       if (syncing) { if (done) done(); return; }
       syncing = true;
+      var finished = false;
+      function finish() {
+        if (finished) return;
+        finished = true;
+        syncing = false;
+        if (done) done();
+      }
+      setTimeout(finish, 4000);
       fetch(APPS_SCRIPT_URL + "?action=getState")
         .then(function(r) { return r.json(); })
         .then(function(res) {
@@ -122,7 +130,7 @@
               saveLocal();
             }
           }
-        }).catch(function() {}).finally(function() { syncing = false; if (done) done(); });
+        }).catch(function() {}).finally(finish);
     }
     function backHome() {
       role = "";
@@ -216,7 +224,8 @@
     function removeCue(id) { cues = cues.filter(function(c) { return c.id !== id; }); syncPush(); renderAdmin(); }
 
     loadLocal();
-    syncPull(renderHome);
+    renderHome();
+    syncPull(function() { if (!role) renderHome(); });
     setInterval(function() { if (role && role !== "timecode") syncPull(function() { if (role !== "admin") render(true); }); }, 1000);
   </script>
 </body>
