@@ -11,6 +11,8 @@
     h1 { font-size: 18px; margin: 0; }
     button, input, select, textarea { font-family: inherit; }
     .wrap { max-width: 760px; margin: 0 auto; padding: 16px; }
+    .work { background: #fff; border: 1px solid #d5dce6; border-top: 4px solid #10243f; padding: 16px; margin-bottom: 12px; }
+    .work .name { font-size: 24px; font-weight: 700; line-height: 1.3; }
     .roles { display: grid; gap: 10px; }
     .role { background: #fff; border: 1px solid #d5dce6; border-left: 4px solid #10243f; padding: 16px; text-align: left; cursor: pointer; }
     .role b { display: block; font-size: 18px; }
@@ -60,6 +62,7 @@
       { id: "10", time: "01:50", dept: "light", text: "表演區加強" },
       { id: "11", time: "02:00", dept: "sound", text: "音樂收" }
     ];
+    var workName = "第八屆紅藍舞台";
     var clock = { running: false, base: 0, startedAt: 0 };
     var timer = null;
     var lastAlert = "";
@@ -81,10 +84,12 @@
     function saveLocal() {
       localStorage.setItem("rb_cues", JSON.stringify(cues));
       localStorage.setItem("rb_clock", JSON.stringify(clock));
+      localStorage.setItem("rb_work", workName);
     }
     function loadLocal() {
       try { var saved = JSON.parse(localStorage.getItem("rb_cues")); if (saved && saved.length) cues = saved; } catch (e) {}
       try { clock = JSON.parse(localStorage.getItem("rb_clock")) || clock; } catch (e) {}
+      workName = localStorage.getItem("rb_work") || workName;
     }
     function beep() {
       try {
@@ -100,7 +105,7 @@
     }
     function syncPush() {
       saveLocal();
-      fetch(APPS_SCRIPT_URL + "?action=saveState&payload=" + encodeURIComponent(JSON.stringify({ cues: cues, clock: clock }))).catch(function() {});
+      fetch(APPS_SCRIPT_URL + "?action=saveState&payload=" + encodeURIComponent(JSON.stringify({ cues: cues, clock: clock, workName: workName }))).catch(function() {});
     }
     function syncPull(done) {
       if (syncing) { if (done) done(); return; }
@@ -113,6 +118,7 @@
             if (res.state) {
               if (Array.isArray(res.state.cues) && res.state.cues.length) cues = res.state.cues;
               if (res.state.clock) clock = res.state.clock;
+              if (res.state.workName) workName = res.state.workName;
               saveLocal();
             }
           }
@@ -141,8 +147,9 @@
       else renderCrew();
     }
     function renderHome() {
-      document.getElementById("title").innerText = "紅藍舞台 提示系統";
+      document.getElementById("title").innerText = workName || "紅藍舞台 提示系統";
       document.getElementById("app").innerHTML =
+        '<div class="work"><div class="meta">工作名稱</div><div class="name">' + esc(workName || "未設定") + '</div></div>' +
         '<div class="roles">' +
         '<button class="role" onclick="choose(\'timecode\')"><b>Timecode</b><span class="meta">控制時間，由 00:00 開始</span></button>' +
         '<button class="role" onclick="choose(\'light\')"><b>燈光</b><span class="meta">只看燈光提示</span></button>' +
@@ -188,8 +195,15 @@
         return '<div class="cue-item"><b class="time">' + esc(c.time) + '</b><span>' + ROLE_LABEL[c.dept] + '</span><span>' + esc(c.text) + '</span><button class="ghost" onclick="removeCue(\'' + c.id + '\')">刪除</button></div>';
       }).join("") || '<div class="meta">未有提示</div>';
       document.getElementById("app").innerHTML =
+        '<div class="card"><label>工作名稱</label><input id="workNameInput" value="' + esc(workName) + '"><div class="actions"><button onclick="saveWork()">儲存工作名稱</button></div></div>' +
         '<div class="card"><label>時間（mm:ss）</label><input id="cueTime" placeholder="01:10"><label>角色</label><select id="cueDept"><option value="light">燈光</option><option value="spotlight">Spotlight</option><option value="sound">Sound</option></select><label>提示內容</label><textarea id="cueText"></textarea><div class="actions"><button onclick="addCue()">新增提示</button></div></div>' +
         '<div class="card">' + rows + '</div><div class="status-line">共 ' + list.length + ' 項</div>';
+    }
+    function saveWork() {
+      workName = document.getElementById("workNameInput").value.trim() || "第八屆紅藍舞台";
+      document.getElementById("title").innerText = "紅藍舞台 · 後台";
+      syncPush();
+      renderAdmin();
     }
     function addCue() {
       var time = document.getElementById("cueTime").value.trim();
