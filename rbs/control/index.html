@@ -7,14 +7,15 @@
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; background: #eef2f6; color: #10243f; font-family: "PingFang HK", "Noto Sans TC", "Microsoft JhengHei", Arial, sans-serif; }
-    .top { background: #10243f; color: #fff; padding: 16px 18px; display: flex; justify-content: space-between; align-items: center; }
+    .top { background: #10243f; color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; }
     h1 { font-size: 18px; margin: 0; }
-    button, select, input, textarea { font-family: inherit; }
+    button, input, select, textarea { font-family: inherit; }
     .wrap { max-width: 760px; margin: 0 auto; padding: 16px; }
     .roles { display: grid; gap: 10px; }
-    .role { background: #fff; border: 1px solid #d5dce6; border-left: 4px solid #10243f; padding: 16px; text-align: left; font-size: 18px; font-weight: 700; cursor: pointer; }
-    .clock { font-variant-numeric: tabular-nums; font-size: 72px; font-weight: 700; letter-spacing: 2px; text-align: center; background: #fff; border: 1px solid #d5dce6; padding: 18px 8px; }
-    .clock.live { color: #10243f; }
+    .role { background: #fff; border: 1px solid #d5dce6; border-left: 4px solid #10243f; padding: 16px; text-align: left; cursor: pointer; }
+    .role b { display: block; font-size: 18px; }
+    .meta { color: #5b6b80; font-size: 13px; }
+    .clock { font-variant-numeric: tabular-nums; font-size: 64px; font-weight: 700; letter-spacing: 1px; text-align: center; background: #10243f; color: #fff; padding: 18px 8px; }
     .controls, .actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
     button { background: #10243f; color: #fff; border: 1px solid #10243f; padding: 10px 14px; font-size: 15px; font-weight: 700; cursor: pointer; }
     button.ghost { background: #fff; color: #10243f; }
@@ -22,16 +23,17 @@
     .card { background: #fff; border: 1px solid #d5dce6; padding: 14px; margin-bottom: 10px; }
     .now { border-left: 6px solid #b42318; background: #fff5f5; }
     .soon { border-left: 6px solid #b45309; background: #fffbeb; }
-    .meta { color: #5b6b80; font-size: 13px; }
-    .time { font-variant-numeric: tabular-nums; font-weight: 700; }
-    .empty { color: #5b6b80; padding: 12px 0; }
+    .past { opacity: .55; }
+    .tag { font-size: 12px; font-weight: 700; letter-spacing: .04em; }
+    .time { font-variant-numeric: tabular-nums; font-size: 22px; font-weight: 700; }
+    .text { font-size: 18px; margin-top: 4px; }
     label { display: block; font-weight: 700; margin: 10px 0 4px; }
     input, select, textarea { width: 100%; border: 1px solid #d5dce6; padding: 8px; font-size: 15px; }
-    .row { display: grid; grid-template-columns: 120px 140px 1fr auto; gap: 8px; align-items: center; }
-    .cue-item { display: grid; grid-template-columns: 80px 90px 1fr auto; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid #eef1f5; }
+    .cue-item { display: grid; grid-template-columns: 72px 88px 1fr auto; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid #eef1f5; }
+    .status-line { font-size: 13px; color: #5b6b80; margin-top: 8px; }
     @media (max-width: 640px) {
-      .clock { font-size: 56px; }
-      .row, .cue-item { grid-template-columns: 1fr; }
+      .clock { font-size: 48px; }
+      .cue-item { grid-template-columns: 1fr auto; }
     }
   </style>
 </head>
@@ -41,19 +43,27 @@
     <button class="ghost" id="backBtn" style="display:none" onclick="backHome()">返回</button>
   </div>
   <div class="wrap" id="app"></div>
-
   <script>
     var APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxuNOCEA57EbyRcrWeG0dWrNiR-fHJ_5lnC4dhGmgcpzON8CAoTZNrcngncbF8-5Co6-Q/exec";
     var ROLE_LABEL = { timecode: "Timecode", light: "燈光", spotlight: "Spotlight", sound: "Sound", admin: "後台" };
     var role = "";
     var cues = [
-      { id: "1", time: "00:10", dept: "light", text: "開場全場亮" },
-      { id: "2", time: "00:20", dept: "sound", text: "播放開場音樂" },
-      { id: "3", time: "00:30", dept: "spotlight", text: "追主持人" }
+      { id: "1", time: "00:00", dept: "light", text: "全場暗，只留通道燈" },
+      { id: "2", time: "00:05", dept: "sound", text: "播放開場音樂" },
+      { id: "3", time: "00:10", dept: "spotlight", text: "追主持人上場" },
+      { id: "4", time: "00:15", dept: "light", text: "主持人區亮" },
+      { id: "5", time: "00:40", dept: "sound", text: "音樂漸細" },
+      { id: "6", time: "00:45", dept: "spotlight", text: "主持人定點" },
+      { id: "7", time: "01:00", dept: "light", text: "全場亮，迎接第一組" },
+      { id: "8", time: "01:10", dept: "spotlight", text: "追第一組上台" },
+      { id: "9", time: "01:20", dept: "sound", text: "第一組音樂開始" },
+      { id: "10", time: "01:50", dept: "light", text: "表演區加強" },
+      { id: "11", time: "02:00", dept: "sound", text: "音樂收" }
     ];
     var clock = { running: false, base: 0, startedAt: 0 };
     var timer = null;
     var lastAlert = "";
+    var syncing = false;
 
     function pad(n) { return String(n).padStart(2, "0"); }
     function format(ms) {
@@ -61,19 +71,17 @@
       return pad(Math.floor(s / 60)) + ":" + pad(s % 60);
     }
     function parseTime(text) {
-      var m = String(text || "").match(/^(\d{1,2}):(\d{2})$/);
-      if (!m) return 0;
-      return (Number(m[1]) * 60 + Number(m[2])) * 1000;
+      var m = String(text || "").match(/^(\d{1,3}):(\d{2})$/);
+      return m ? (Number(m[1]) * 60 + Number(m[2])) * 1000 : 0;
     }
-    function nowMs() {
-      return clock.running ? clock.base + (Date.now() - clock.startedAt) : clock.base;
-    }
+    function nowMs() { return clock.running ? clock.base + (Date.now() - clock.startedAt) : clock.base; }
+    function esc(text) { return String(text || "").replace(/[&<>"]/g, function(ch) { return ({ "&": "&", "<": "<", ">": ">", '"': """ })[ch]; }); }
     function saveLocal() {
       localStorage.setItem("rb_cues", JSON.stringify(cues));
       localStorage.setItem("rb_clock", JSON.stringify(clock));
     }
     function loadLocal() {
-      try { cues = JSON.parse(localStorage.getItem("rb_cues")) || cues; } catch (e) {}
+      try { var saved = JSON.parse(localStorage.getItem("rb_cues")); if (saved && saved.length) cues = saved; } catch (e) {}
       try { clock = JSON.parse(localStorage.getItem("rb_clock")) || clock; } catch (e) {}
     }
     function beep() {
@@ -90,24 +98,21 @@
     }
     function syncPush() {
       saveLocal();
-      if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.indexOf("PASTE_") === 0) return;
-      var payload = { cues: cues, clock: clock };
-      fetch(APPS_SCRIPT_URL + "?action=saveState&payload=" + encodeURIComponent(JSON.stringify(payload))).catch(function() {});
+      fetch(APPS_SCRIPT_URL + "?action=saveState&payload=" + encodeURIComponent(JSON.stringify({ cues: cues, clock: clock }))).catch(function() {});
     }
     function syncPull(done) {
-      if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.indexOf("PASTE_") === 0) { if (done) done(); return; }
+      if (syncing) { if (done) done(); return; }
+      syncing = true;
       fetch(APPS_SCRIPT_URL + "?action=getState")
         .then(function(r) { return r.json(); })
         .then(function(res) {
           if (res && res.success && res.state) {
-            if (Array.isArray(res.state.cues)) cues = res.state.cues;
+            if (Array.isArray(res.state.cues) && res.state.cues.length) cues = res.state.cues;
             if (res.state.clock) clock = res.state.clock;
             saveLocal();
           }
-          if (done) done();
-        }).catch(function() { if (done) done(); });
+        }).catch(function() {}).finally(function() { syncing = false; if (done) done(); });
     }
-
     function backHome() {
       role = "";
       clearInterval(timer);
@@ -118,28 +123,29 @@
       role = next;
       document.getElementById("backBtn").style.display = "";
       document.getElementById("title").innerText = "紅藍舞台 · " + ROLE_LABEL[role];
-      if (role === "timecode") renderTimecode();
-      else if (role === "admin") renderAdmin();
-      else renderCrew();
+      render();
       clearInterval(timer);
       timer = setInterval(function() {
-        if (role === "timecode") renderTimecode(true);
-        else if (role !== "admin") renderCrew(true);
+        if (role === "admin") return;
+        render(true);
       }, 250);
     }
-
+    function render(soft) {
+      if (role === "timecode") renderTimecode(soft);
+      else if (role === "admin") renderAdmin();
+      else renderCrew();
+    }
     function renderHome() {
       document.getElementById("title").innerText = "紅藍舞台 提示系統";
       document.getElementById("app").innerHTML =
         '<div class="roles">' +
-        '<button class="role" onclick="choose(\'timecode\')">Timecode<br><span class="meta">控制時間，由 00:00 開始</span></button>' +
-        '<button class="role" onclick="choose(\'light\')">燈光</button>' +
-        '<button class="role" onclick="choose(\'spotlight\')">Spotlight</button>' +
-        '<button class="role" onclick="choose(\'sound\')">Sound</button>' +
-        '<button class="role" onclick="choose(\'admin\')">後台</button>' +
+        '<button class="role" onclick="choose(\'timecode\')"><b>Timecode</b><span class="meta">控制時間，由 00:00 開始</span></button>' +
+        '<button class="role" onclick="choose(\'light\')"><b>燈光</b><span class="meta">只看燈光提示</span></button>' +
+        '<button class="role" onclick="choose(\'spotlight\')"><b>Spotlight</b><span class="meta">只看追光提示</span></button>' +
+        '<button class="role" onclick="choose(\'sound\')"><b>Sound</b><span class="meta">只看聲音提示</span></button>' +
+        '<button class="role" onclick="choose(\'admin\')"><b>後台</b><span class="meta">新增、刪除提示</span></button>' +
         '</div>';
     }
-
     function renderTimecode(soft) {
       var text = format(nowMs());
       if (soft && document.getElementById("clock")) {
@@ -148,87 +154,51 @@
       }
       document.getElementById("app").innerHTML =
         '<div class="clock" id="clock">' + text + '</div>' +
-        '<div class="controls">' +
-        '<button onclick="startClock()">開始</button>' +
-        '<button class="ghost" onclick="pauseClock()">暫停</button>' +
-        '<button class="warn" onclick="resetClock()">重設 00:00</button>' +
-        '</div>' +
-        '<div class="card"><div class="meta">由 00:00 開始。其他三個角色會跟隨這個時間。</div></div>';
+        '<div class="controls"><button onclick="startClock()">開始</button><button class="ghost" onclick="pauseClock()">暫停</button><button class="warn" onclick="resetClock()">重設 00:00</button></div>' +
+        '<div class="card"><div class="meta">由 00:00 開始。燈光、Spotlight、Sound 會跟隨這個時間。</div></div>';
     }
-    function startClock() {
-      if (!clock.running) {
-        clock.running = true;
-        clock.startedAt = Date.now();
-        syncPush();
-      }
-    }
-    function pauseClock() {
-      if (clock.running) {
-        clock.base = nowMs();
-        clock.running = false;
-        syncPush();
-      }
-    }
-    function resetClock() {
-      clock = { running: false, base: 0, startedAt: 0 };
-      syncPush();
-      renderTimecode();
-    }
-
-    function renderCrew(soft) {
+    function startClock() { if (!clock.running) { clock.running = true; clock.startedAt = Date.now(); syncPush(); } }
+    function pauseClock() { if (clock.running) { clock.base = nowMs(); clock.running = false; syncPush(); } }
+    function resetClock() { clock = { running: false, base: 0, startedAt: 0 }; syncPush(); renderTimecode(); }
+    function renderCrew() {
       var current = nowMs();
       var mine = cues.filter(function(c) { return c.dept === role; }).sort(function(a, b) { return parseTime(a.time) - parseTime(b.time); });
-      var html = '<div class="clock live" id="clock">' + format(current) + '</div>';
-      if (!mine.length) html += '<div class="empty">暫時沒有你的提示</div>';
+      var html = '<div class="clock" id="clock">' + format(current) + '</div>';
+      if (!mine.length) html += '<div class="card">暫時沒有你的提示</div>';
       mine.forEach(function(c) {
         var diff = parseTime(c.time) - current;
         var cls = "card";
         var tag = "即將";
         if (diff <= 1500 && diff >= -4000) { cls += " now"; tag = "現在"; }
         else if (diff > 1500 && diff <= 10000) { cls += " soon"; tag = "準備"; }
-        else if (diff < -4000) { tag = "已過"; }
+        else if (diff < -4000) { cls += " past"; tag = "已過"; }
         if (tag === "現在" && lastAlert !== c.id) { lastAlert = c.id; beep(); }
-        html += '<div class="' + cls + '"><div class="meta">' + tag + '</div><div class="time">' + c.time + '</div><div>' + c.text + '</div></div>';
+        html += '<div class="' + cls + '"><div class="tag">' + tag + '</div><div class="time">' + esc(c.time) + '</div><div class="text">' + esc(c.text) + '</div></div>';
       });
-      if (soft && document.getElementById("clock")) {
-        document.getElementById("app").innerHTML = html;
-      } else {
-        document.getElementById("app").innerHTML = html;
-      }
+      document.getElementById("app").innerHTML = html;
     }
-
     function renderAdmin() {
       var list = cues.slice().sort(function(a, b) { return parseTime(a.time) - parseTime(b.time); });
       var rows = list.map(function(c) {
-        return '<div class="cue-item"><b class="time">' + c.time + '</b><span>' + ROLE_LABEL[c.dept] + '</span><span>' + c.text + '</span><button class="ghost" onclick="removeCue(\'' + c.id + '\')">刪除</button></div>';
-      }).join("") || '<div class="empty">未有提示</div>';
+        return '<div class="cue-item"><b class="time">' + esc(c.time) + '</b><span>' + ROLE_LABEL[c.dept] + '</span><span>' + esc(c.text) + '</span><button class="ghost" onclick="removeCue(\'' + c.id + '\')">刪除</button></div>';
+      }).join("") || '<div class="meta">未有提示</div>';
       document.getElementById("app").innerHTML =
-        '<div class="card">' +
-        '<label>時間（mm:ss）</label><input id="cueTime" placeholder="00:30">' +
-        '<label>角色</label><select id="cueDept"><option value="light">燈光</option><option value="spotlight">Spotlight</option><option value="sound">Sound</option></select>' +
-        '<label>提示內容</label><textarea id="cueText"></textarea>' +
-        '<div class="actions"><button onclick="addCue()">新增提示</button></div>' +
-        '</div><div class="card">' + rows + '</div>';
+        '<div class="card"><label>時間（mm:ss）</label><input id="cueTime" placeholder="01:10"><label>角色</label><select id="cueDept"><option value="light">燈光</option><option value="spotlight">Spotlight</option><option value="sound">Sound</option></select><label>提示內容</label><textarea id="cueText"></textarea><div class="actions"><button onclick="addCue()">新增提示</button></div></div>' +
+        '<div class="card">' + rows + '</div><div class="status-line">共 ' + list.length + ' 項</div>';
     }
     function addCue() {
       var time = document.getElementById("cueTime").value.trim();
       var text = document.getElementById("cueText").value.trim();
-      if (!/^\d{1,2}:\d{2}$/.test(time) || !text) return alert("請填正確時間和內容");
+      if (!/^\d{1,3}:\d{2}$/.test(time) || !text) return alert("請填正確時間和內容");
       cues.push({ id: String(Date.now()), time: time, dept: document.getElementById("cueDept").value, text: text });
       syncPush();
       renderAdmin();
     }
-    function removeCue(id) {
-      cues = cues.filter(function(c) { return c.id !== id; });
-      syncPush();
-      renderAdmin();
-    }
+    function removeCue(id) { cues = cues.filter(function(c) { return c.id !== id; }); syncPush(); renderAdmin(); }
 
     loadLocal();
     syncPull(renderHome);
-    setInterval(function() {
-      if (role && role !== "timecode" && role !== "admin") syncPull();
-    }, 2000);
+    setInterval(function() { if (role && role !== "timecode") syncPull(function() { if (role !== "admin") render(true); }); }, 2000);
   </script>
 </body>
 </html>
