@@ -6,29 +6,32 @@
   <title>紅藍舞台 提示系統</title>
   <style>
     * { box-sizing: border-box; }
-    body { margin: 0; background: #eef2f6; color: #111111; font-family: "PingFang HK", "Noto Sans TC", "Microsoft JhengHei", Arial, sans-serif; }
-    .top { background: #111111; color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; }
+    body { margin: 0; background: #000; color: #fff; font-family: "PingFang HK", "Noto Sans TC", "Microsoft JhengHei", Arial, sans-serif; }
+    .top { background: #000; color: #fff; border-bottom: 1px solid #222; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; }
     h1 { font-size: 18px; margin: 0; }
     button, input, select, textarea { font-family: inherit; }
     .wrap { max-width: 1100px; margin: 0 auto; padding: 16px; }
     .split { display: grid; grid-template-columns: 280px 1fr; gap: 12px; align-items: start; }
-    .cue-list { max-height: calc(100vh - 120px); overflow: auto; scroll-behavior: auto; }
-    .soon15 { background: #fff7d6; border-left: 6px solid #d4a017; }
-    .flash { background: #ffe4e4; border-left: 6px solid #b42318; animation: flash 0.6s steps(2) infinite; }
-    .past { background: #f3f4f6; color: #9aa3af; }
-    @keyframes flash { 50% { background: #b42318; color: #fff; } }
-    .work { background: #fff; border: 1px solid #d5dce6; border-top: 4px solid #111111; padding: 16px; margin-bottom: 12px; }
+    .cue-list { max-height: calc(100vh - 120px); overflow: auto; scroll-behavior: smooth; }
+    .soon15 { background: #3a3208; color: #ffe56a; border-left: 6px solid #f5c518; }
+    .flash { background: #3a1010; color: #fff; border-left: 6px solid #ff3b30; animation: flash 1.4s ease-in-out infinite; }
+    .past { background: #141414; color: #777; }
+    @keyframes flash { 0%, 100% { background: #2a0d0d; } 50% { background: #c62828; } }
+    .work { background: #111; border: 1px solid #333; border-top: 4px solid #fff; padding: 16px; margin-bottom: 12px; color: #fff; }
     .work .name { font-size: 24px; font-weight: 700; line-height: 1.3; }
     .roles { display: grid; gap: 10px; }
-    .role { background: #fff; color: #111111; border: 1px solid #d5dce6; border-left: 4px solid #111111; padding: 16px; text-align: left; cursor: pointer; }
-    .role b { display: block; color: #111111; font-size: 20px; font-weight: 700; margin-bottom: 4px; }
-    .meta { color: #5b6b80; font-size: 13px; }
-    .clock { font-variant-numeric: tabular-nums; font-size: 64px; font-weight: 700; letter-spacing: 1px; text-align: center; background: #111111; color: #fff; padding: 18px 8px; }
+    .role { background: #111; color: #fff; border: 1px solid #333; border-left: 4px solid #fff; padding: 16px; text-align: left; cursor: pointer; }
+    .role b { display: block; color: #fff; font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+    .meta { color: #aaa; font-size: 13px; }
+    .clock { font-variant-numeric: tabular-nums; font-size: 64px; font-weight: 700; letter-spacing: 1px; text-align: center; background: #111; color: #fff; border: 1px solid #333; padding: 18px 8px; }
     .controls, .actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
-    button { background: #111111; color: #fff; border: 1px solid #111111; padding: 10px 14px; font-size: 15px; font-weight: 700; cursor: pointer; }
-    button.ghost { background: #fff; color: #111111; }
-    button.warn { background: #b42318; border-color: #b42318; }
-    .card { background: #fff; border: 1px solid #d5dce6; padding: 14px; margin-bottom: 10px; }
+    button { background: #fff; color: #000; border: 1px solid #fff; padding: 10px 14px; font-size: 15px; font-weight: 700; cursor: pointer; }
+    button.ghost { background: #111; color: #fff; border-color: #444; }
+    button.warn { background: #c62828; border-color: #c62828; color: #fff; }
+    .card { background: #111; border: 1px solid #333; color: #fff; padding: 14px; margin-bottom: 10px; }
+    .nexts { margin-top: 10px; }
+    .next { background: #111; border: 1px solid #333; padding: 10px; margin-bottom: 8px; }
+    .count { font-variant-numeric: tabular-nums; color: #f5c518; font-weight: 700; }
     .now { border-left: 6px solid #b42318; background: #fff5f5; }
     .soon { border-left: 6px solid #b45309; background: #fffbeb; }
     .past { opacity: .55; }
@@ -199,8 +202,15 @@
       var current = nowMs();
       var mine = cues.filter(function(c) { return c.dept === role; }).sort(function(a, b) { return parseTime(a.time) - parseTime(b.time); });
       var activeId = "";
+      var upcoming = mine.filter(function(c) { return parseTime(c.time) - current >= -1500; }).slice(0, 2);
       var html = '<div class="split"><div><div class="clock" id="clock">' + (gotClock ? format(current) : "同步中") + '</div>';
-      html += '<div class="card"><div class="meta">工作名稱</div><b>' + esc(workName || "未設定") + '</b><div class="meta">' + ROLE_LABEL[role] + ' · ' + (gotClock ? "跟隨主機時間" : "正在等待主機時間") + '</div></div></div><div class="cue-list" id="cueList">';
+      html += '<div class="nexts">';
+      if (!upcoming.length) html += '<div class="next">沒有即將工作</div>';
+      upcoming.forEach(function(c, i) {
+        var diff = Math.max(0, parseTime(c.time) - current);
+        html += '<div class="next"><div class="meta">' + (i === 0 ? "下一項" : "再下一項") + '</div><div class="time">' + esc(c.time) + ' · <span class="count">' + format(diff) + '</span></div><div>' + esc(c.text) + '</div></div>';
+      });
+      html += '</div></div><div class="cue-list" id="cueList">';
       if (!mine.length) html += '<div class="card">暫時沒有你的提示</div>';
       mine.forEach(function(c) {
         var diff = parseTime(c.time) - current;
@@ -220,7 +230,7 @@
       var el = activeId ? document.getElementById("cue-" + activeId) : null;
       if (el && list) {
         var top = el.getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop;
-        list.scrollTop = Math.max(0, top - 8);
+        list.scrollTo({ top: Math.max(0, top - 8), behavior: "smooth" });
       }
     }
     function renderAdmin() {
