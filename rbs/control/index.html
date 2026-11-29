@@ -80,7 +80,14 @@
     }
     function serverNow() { return Date.now() + skew; }
     function nowMs() { return clock.running ? clock.base + (serverNow() - clock.startedAt) : clock.base; }
-    function esc(text) { return String(text || "").replace(/[&<>"]/g, function(ch) { return ({ "&": "&", "<": "<", ">": ">", '"': """ })[ch]; }); }
+    function esc(text) {
+      return String(text || "").replace(/[&<>\"]/g, function(ch) {
+        if (ch === "&") return "&" + "amp;";
+        if (ch === "<") return "&" + "lt;";
+        if (ch === ">") return "&" + "gt;";
+        return "&" + "quot;";
+      });
+    }
     function saveLocal() {
       localStorage.setItem("rb_cues", JSON.stringify(cues));
       localStorage.setItem("rb_clock", JSON.stringify(clock));
