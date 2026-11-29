@@ -62,7 +62,7 @@
       { id: "10", time: "01:50", dept: "light", text: "表演區加強" },
       { id: "11", time: "02:00", dept: "sound", text: "音樂收" }
     ];
-    var workName = "第八屆紅藍舞台";
+    var workName = "第八屆紅藍舞台 燈光";
     var clock = { running: false, base: 0, startedAt: 0 };
     var timer = null;
     var lastAlert = "";
@@ -200,7 +200,7 @@
         '<div class="card">' + rows + '</div><div class="status-line">共 ' + list.length + ' 項</div>';
     }
     function saveWork() {
-      workName = document.getElementById("workNameInput").value.trim() || "第八屆紅藍舞台";
+      workName = document.getElementById("workNameInput").value.trim() || "第八屆紅藍舞台 燈光";
       document.getElementById("title").innerText = "紅藍舞台 · 後台";
       syncPush();
       renderAdmin();
