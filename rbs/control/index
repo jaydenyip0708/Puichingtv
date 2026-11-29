@@ -43,7 +43,7 @@
   <div class="wrap" id="app"></div>
 
   <script>
-    var APPS_SCRIPT_URL = "PASTE_YOUR_APPS_SCRIPT_URL_HERE";
+    var APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxuNOCEA57EbyRcrWeG0dWrNiR-fHJ_5lnC4dhGmgcpzON8CAoTZNrcngncbF8-5Co6-Q/exec";
     var ROLE_LABEL = { timecode: "Timecode", light: "燈光", spotlight: "Spotlight", sound: "Sound", admin: "後台" };
     var role = "";
     var cues = [
