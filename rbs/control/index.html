@@ -29,8 +29,11 @@
     button.ghost { background: #111; color: #fff; border-color: #444; }
     button.warn { background: #c62828; border-color: #c62828; color: #fff; }
     .card { background: #111; border: 1px solid #333; color: #fff; padding: 14px; margin-bottom: 10px; }
-    .nexts { margin-top: 10px; }
-    .next { background: #111; border: 1px solid #333; padding: 10px; margin-bottom: 8px; }
+    .nexts { margin-top: 10px; min-height: 168px; }
+    .next { background: #111; border: 1px solid #333; padding: 10px; margin-bottom: 8px; transition: opacity .45s ease, transform .45s ease; }
+    .next.fade-out { opacity: 0; transform: translateY(-12px); }
+    .next.fade-in { animation: fadeIn .45s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
     .count { font-variant-numeric: tabular-nums; color: #f5c518; font-weight: 700; }
     .now { border-left: 6px solid #b42318; background: #fff5f5; }
     .soon { border-left: 6px solid #b45309; background: #fffbeb; }
@@ -170,7 +173,7 @@
     function render(soft) {
       if (role === "timecode") renderTimecode(soft);
       else if (role === "admin") renderAdmin();
-      else renderCrew();
+      else renderCrew(soft);
     }
     function renderHome() {
       document.getElementById("title").innerText = workName || "紅藍舞台 提示系統";
@@ -198,39 +201,74 @@
     function startClock() { sendClock("start"); }
     function pauseClock() { sendClock("pause"); }
     function resetClock() { sendClock("reset"); }
-    function renderCrew() {
+    var shownNext = ["", ""];
+    function cueState(diff) {
+      if (diff < -1500) return { cls: "card past", tag: "已過" };
+      if (diff <= 5000) return { cls: "card flash", tag: "5秒內" };
+      if (diff <= 15000) return { cls: "card soon15", tag: "15秒內" };
+      return { cls: "card", tag: "即將" };
+    }
+    function renderCrew(soft) {
       var current = nowMs();
       var mine = cues.filter(function(c) { return c.dept === role; }).sort(function(a, b) { return parseTime(a.time) - parseTime(b.time); });
       var activeId = "";
-      var upcoming = mine.filter(function(c) { return parseTime(c.time) - current >= -1500; }).slice(0, 2);
-      var html = '<div class="split"><div><div class="clock" id="clock">' + (gotClock ? format(current) : "同步中") + '</div>';
-      html += '<div class="nexts">';
-      if (!upcoming.length) html += '<div class="next">沒有即將工作</div>';
-      upcoming.forEach(function(c, i) {
-        var diff = Math.max(0, parseTime(c.time) - current);
-        html += '<div class="next"><div class="meta">' + (i === 0 ? "下一項" : "再下一項") + '</div><div class="time">' + esc(c.time) + ' · <span class="count">' + format(diff) + '</span></div><div>' + esc(c.text) + '</div></div>';
-      });
-      html += '</div></div><div class="cue-list" id="cueList">';
-      if (!mine.length) html += '<div class="card">暫時沒有你的提示</div>';
-      mine.forEach(function(c) {
-        var diff = parseTime(c.time) - current;
-        var cls = "card";
-        var tag = "即將";
-        if (diff < -1500) { cls += " past"; tag = "已過"; }
-        else if (diff <= 5000) { cls += " flash"; tag = "5秒內"; if (!activeId) activeId = c.id; }
-        else if (diff <= 15000) { cls += " soon15"; tag = "15秒內"; if (!activeId) activeId = c.id; }
-        else if (!activeId) activeId = c.id;
-        if (diff <= 5000 && diff >= -1500 && lastAlert !== c.id) { lastAlert = c.id; beep(); }
-        var extra = [c.scene ? "場景 " + c.scene : "", c.fade ? "Fade " + c.fade : "", c.note || ""].filter(Boolean).join(" · ");
-        html += '<div class="' + cls + '" id="cue-' + c.id + '"><div class="tag">' + tag + (c.no ? " · #" + esc(c.no) : "") + '</div><div class="time">' + esc(c.time) + '</div><div class="text">' + esc(c.text) + '</div>' + (extra ? '<div class="meta">' + esc(extra) + '</div>' : '') + '</div>';
-      });
-      html += '</div></div>';
-      document.getElementById("app").innerHTML = html;
-      var list = document.getElementById("cueList");
-      var el = activeId ? document.getElementById("cue-" + activeId) : null;
-      if (el && list) {
-        var top = el.getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop;
-        list.scrollTo({ top: Math.max(0, top - 8), behavior: "smooth" });
+      var upcoming = mine.filter(function(c) { return parseTime(c.time) - current >= -1500; });
+      var nextTwo = upcoming.slice(0, 2);
+      if (!document.getElementById("cueList") || !soft) {
+        var html = '<div class="split"><div><div class="clock" id="clock">' + (gotClock ? format(current) : "同步中") + '</div><div class="nexts" id="nexts"></div></div><div class="cue-list" id="cueList">';
+        if (!mine.length) html += '<div class="card">暫時沒有你的提示</div>';
+        mine.forEach(function(c) {
+          var diff = parseTime(c.time) - current;
+          var state = cueState(diff);
+          if (state.tag !== "已過" && !activeId) activeId = c.id;
+          var extra = [c.scene ? "場景 " + c.scene : "", c.fade ? "Fade " + c.fade : "", c.note || ""].filter(Boolean).join(" · ");
+          html += '<div class="' + state.cls + '" id="cue-' + c.id + '"><div class="tag">' + state.tag + (c.no ? " · #" + esc(c.no) : "") + '</div><div class="time">' + esc(c.time) + '</div><div class="text">' + esc(c.text) + '</div>' + (extra ? '<div class="meta">' + esc(extra) + '</div>' : '') + '</div>';
+        });
+        html += '</div></div>';
+        document.getElementById("app").innerHTML = html;
+      } else {
+        document.getElementById("clock").innerText = gotClock ? format(current) : "同步中";
+        mine.forEach(function(c) {
+          var diff = parseTime(c.time) - current;
+          var state = cueState(diff);
+          if (state.tag !== "已過" && !activeId) activeId = c.id;
+          var el = document.getElementById("cue-" + c.id);
+          if (!el) return;
+          el.className = state.cls;
+          var tag = el.querySelector(".tag");
+          if (tag) tag.innerText = state.tag + (c.no ? " · #" + c.no : "");
+          if (diff <= 5000 && diff >= -1500 && lastAlert !== c.id) { lastAlert = c.id; beep(); }
+        });
+      }
+      var box = document.getElementById("nexts");
+      if (box) {
+        var ids = [nextTwo[0] ? nextTwo[0].id : "", nextTwo[1] ? nextTwo[1].id : ""];
+        if (ids[0] !== shownNext[0] || ids[1] !== shownNext[1] || !box.children.length) {
+          var oldFirst = box.firstElementChild;
+          if (oldFirst && ids[0] !== shownNext[0]) oldFirst.classList.add("fade-out");
+          setTimeout(function() {
+            var cards = nextTwo.map(function(c, i) {
+              var diff = Math.max(0, parseTime(c.time) - current);
+              return '<div class="next fade-in" id="next-' + c.id + '"><div class="meta">' + (i === 0 ? "下一項" : "再下一項") + '</div><div class="time">' + esc(c.time) + ' · <span class="count">' + format(diff) + '</span></div><div>' + esc(c.text) + '</div></div>';
+            }).join("") || '<div class="next">沒有即將工作</div>';
+            box.innerHTML = cards;
+          }, ids[0] !== shownNext[0] ? 450 : 0);
+          shownNext = ids;
+        } else {
+          nextTwo.forEach(function(c) {
+            var count = document.querySelector("#next-" + c.id + " .count");
+            if (count) count.innerText = format(Math.max(0, parseTime(c.time) - current));
+          });
+        }
+      }
+      if (activeId && activeId !== lastScrollId) {
+        lastScrollId = activeId;
+        var list = document.getElementById("cueList");
+        var el = document.getElementById("cue-" + activeId);
+        if (el && list) {
+          var top = el.getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop;
+          list.scrollTo({ top: Math.max(0, top - 8), behavior: "smooth" });
+        }
       }
     }
     function renderAdmin() {
