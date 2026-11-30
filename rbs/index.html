@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第八屆紅藍舞台</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #000; color: #fff; font-family: "PingFang HK", "Noto Sans TC", "Microsoft JhengHei", Arial, sans-serif; }
+    .bar { height: 6px; background: #c62828; }
+    .bar span { display: block; width: 50%; height: 6px; margin-left: auto; background: #1565c0; }
+    .wrap { max-width: 720px; margin: 0 auto; padding: 28px 16px 48px; }
+    h1 { font-size: 28px; margin: 0 0 6px; }
+    .sub { color: #aaa; margin: 0 0 22px; font-size: 14px; }
+    .list { display: grid; gap: 10px; }
+    a.item { display: block; background: #111; color: #fff; text-decoration: none; border: 1px solid #333; border-left: 4px solid #c62828; padding: 16px; }
+    a.item:nth-child(even) { border-left-color: #1565c0; }
+    a.item b { display: block; font-size: 20px; margin-bottom: 4px; }
+    a.item span { color: #888; font-size: 13px; word-break: break-all; }
+    .msg { color: #aaa; }
+  </style>
+</head>
+<body>
+  <div class="bar"><span></span></div>
+  <div class="wrap">
+    <h1>第八屆紅藍舞台</h1>
+    <p class="sub">快捷連結</p>
+    <div class="list" id="list"><div class="msg">載入中...</div></div>
+  </div>
+  <script>
+    var APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx7g0nGGlh1SqcexTlXkP79R9HtEdfs0TUc6KxxYNFMrLRor7NjiGQt-Mfl9dhpZEqS/exec";
+
+    function esc(text) {
+      return String(text || "").replace(/[&<>"]/g, function(ch) {
+        if (ch === "&") return "&" + "amp;";
+        if (ch === "<") return "&" + "lt;";
+        if (ch === ">") return "&" + "gt;";
+        return "&" + "quot;";
+      });
+    }
+
+    function showLinks(data) {
+      var box = document.getElementById("list");
+      var links = (data && data.links) || [];
+      if (!links.length) {
+        box.innerHTML = '<div class="msg">未有連結</div>';
+        return;
+      }
+      box.innerHTML = links.map(function(item) {
+        return '<a class="item" href="' + esc(item.url) + '"><b>' + esc(item.name) + '</b><span>' + esc(item.url) + '</span></a>';
+      }).join("");
+    }
+
+    var script = document.createElement("script");
+    script.src = APPS_SCRIPT_URL + "?callback=showLinks";
+    script.onerror = function() {
+      document.getElementById("list").innerHTML = '<div class="msg">載入失敗</div>';
+    };
+    document.body.appendChild(script);
+  </script>
+</body>
+</html>
