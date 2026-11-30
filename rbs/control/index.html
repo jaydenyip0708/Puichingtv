@@ -51,6 +51,13 @@
     var index = 0;
     var lastIndex = -1;
     var source = "";
+    var deviceToken = sessionStorage.getItem("rbsControlToken");
+    if (!deviceToken) {
+      deviceToken = "d" + Date.now() + Math.floor(Math.random() * 100000);
+      sessionStorage.setItem("rbsControlToken", deviceToken);
+    }
+    var lockToken = "";
+    var denied = false;
 
     function esc(text) {
       return String(text || "").replace(/[&<>"]/g, function(ch) {
@@ -91,12 +98,38 @@
         '</div>';
     }
     function choose(next) {
+      if (next === "timecode") {
+        call("claim", "&token=" + encodeURIComponent(deviceToken), function(data) {
+          if (!data || data.claimed === false) {
+            denied = true;
+            role = "";
+            renderDenied();
+            return;
+          }
+          denied = false;
+          role = "timecode";
+          document.getElementById("backBtn").style.display = "";
+          document.getElementById("title").innerText = "紅藍舞台 · Timecode";
+          apply(data);
+        });
+        return;
+      }
       role = next;
       document.getElementById("backBtn").style.display = "";
       document.getElementById("title").innerText = "紅藍舞台 · " + ROLE_LABEL[role];
       render();
     }
-    function backHome() { role = ""; renderHome(); }
+    function backHome() {
+      if (role === "timecode") call("release", "&token=" + encodeURIComponent(deviceToken));
+      role = "";
+      renderHome();
+    }
+    function renderDenied() {
+      document.getElementById("backBtn").style.display = "";
+      document.getElementById("title").innerText = "紅藍舞台 Control";
+      document.getElementById("app").innerHTML = '<div class="card"><b>已有人在控制</b><div class="meta">Timecode 同時只允許一部裝置進入。請等對方離開，或 20 秒沒有操作後再試。</div></div>';
+    }
+    function groupLabel(i) { return "第 " + (i + 1) + " 組"; }
 
     function render() {
       if (!role) return renderHome();
@@ -107,15 +140,15 @@
       var item = current();
       var next = items[index + 1];
       var html = '<div class="split"><div>';
-      html += '<div class="now-label">目前項目 ' + (items.length ? (index + 1) + " / " + items.length : "") + '</div>';
-      html += '<div class="now-title">' + esc(item ? item.title : "未有項目") + '</div>';
-      html += '<div class="card"><div class="meta">' + esc(item ? item.no : "") + (source ? " · " + esc(source) : "") + '</div><div>' + esc(item ? item.people : "") + '</div>';
+      html += '<div class="now-label">目前</div>';
+      html += '<div class="now-title">' + (item ? groupLabel(index) : "未有組別") + '</div>';
+      html += '<div class="card"><b>' + esc(item ? item.title : "") + '</b><div class="meta">' + esc(item ? item.people : "") + '</div>';
       if (noteFor(item)) html += '<div class="note">' + esc(noteFor(item)) + '</div>';
       html += '</div>';
       if (role === "timecode") {
         html += '<div class="controls"><button class="ghost" onclick="move(-1)">上一項</button><button onclick="move(1)">下一項</button></div>';
       }
-      if (next) html += '<div class="card"><div class="meta">下一項</div><b>' + esc(next.title) + '</b><div class="meta">' + esc(next.people) + '</div></div>';
+      if (next) html += '<div class="card"><div class="meta">下一組</div><b>' + groupLabel(index + 1) + '</b><div>' + esc(next.title) + '</div><div class="meta">' + esc(next.people) + '</div></div>';
       html += '</div><div class="cue-list' + (role === "timecode" ? " timecode" : "") + '" id="cueList">';
       if (!items.length) html += '<div class="card">未有參賽項目。請在報名表或「節目流程」填寫。</div>';
       items.forEach(function(row, i) {
@@ -123,7 +156,7 @@
         if (i < index) cls += " past";
         else if (i === index) cls += " current";
         else if (i === index + 1) cls += " next";
-        html += '<div class="' + cls + '" id="item-' + i + '" onclick="jump(' + i + ')"><div class="no">項目 ' + esc(row.no) + '</div><div class="title">' + esc(row.title) + '</div><div class="meta">' + esc(row.people) + '</div></div>';
+        html += '<div class="' + cls + '" id="item-' + i + '" onclick="jump(' + i + ')"><div class="no">' + groupLabel(i) + '</div><div class="title">' + esc(row.title) + '</div><div class="meta">' + esc(row.people) + '</div></div>';
       });
       html += '</div></div>';
       document.getElementById("app").innerHTML = html;
@@ -144,23 +177,27 @@
       lastIndex = index;
       if (role) render();
     }
-    function call(action, extra) {
+    function call(action, extra, done) {
       if (APPS_SCRIPT_URL.indexOf("PASTE_YOUR_EXEC_URL_HERE") !== -1) return;
       var cb = "cb" + Date.now() + Math.floor(Math.random() * 1000);
       window[cb] = function(data) {
-        apply(data);
+        if (done) done(data);
+        else apply(data);
         try { delete window[cb]; } catch (e) {}
       };
       var s = document.createElement("script");
       s.src = APPS_SCRIPT_URL + "?action=" + action + (extra || "") + "&callback=" + cb;
       document.body.appendChild(s);
     }
-    function move(step) { if (role === "timecode") call("set", "&index=" + (index + step)); }
-    function jump(i) { if (role === "timecode") call("set", "&index=" + i); }
+    function move(step) { if (role === "timecode") call("set", "&index=" + (index + step) + "&token=" + encodeURIComponent(deviceToken)); }
+    function jump(i) { if (role === "timecode") call("set", "&index=" + i + "&token=" + encodeURIComponent(deviceToken)); }
 
     renderHome();
     call("get");
-    setInterval(function() { if (role) call("get"); }, 1000);
+    setInterval(function() {
+      if (role === "timecode") call("claim", "&token=" + encodeURIComponent(deviceToken));
+      else if (role) call("get");
+    }, 1000);
   </script>
 </body>
 </html>
