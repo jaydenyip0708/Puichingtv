@@ -1066,7 +1066,7 @@
               </div>
 
               <div class="mb-3">
-                <label class="form-label mb-1">備註說明 </label>
+                <label class="form-label mb-1">文案 </label>
                 <textarea name="notes" class="form-control form-control-sm" rows="2" style="border-radius: 8px;"></textarea>
               </div>
               <button type="submit" class="btn btn-primary btn-sm w-100 py-2" id="subBtn" style="min-height: 42px;">建立項目 </button>
@@ -1111,7 +1111,7 @@
               <div class="filter-box mb-3">
                 <div class="row g-2 align-items-center">
                   <div class="col-12 col-md-3">
-                    <input type="text" id="filterKeyword" class="form-control form-control-sm" placeholder="搜尋名稱  / 備註 ..." oninput="applyFilters()" style="border-radius: 8px; min-height: 38px;">
+                    <input type="text" id="filterKeyword" class="form-control form-control-sm" placeholder="搜尋名稱  / 文案 ..." oninput="applyFilters()" style="border-radius: 8px; min-height: 38px;">
                   </div>
                   <div class="col-6 col-md-2">
                     <select id="filterLeader" class="form-select form-select-sm"></select>
@@ -1295,7 +1295,7 @@
             <div class="col-md-4"><label class="form-label mb-1">需要  TDM</label><select id="adminNeedTdm" class="form-select form-select-sm"><option value="是">是</option><option value="否">否</option></select></div>
             <div class="col-md-6"><label class="form-label mb-1">TDM 進度 </label><select id="adminTdmStatus" class="form-select form-select-sm"><option>待剪接</option><option>剪接中</option><option>審核修片中</option><option>待發佈</option><option>待上架</option><option>已上架</option><option>不需要</option></select></div>
             <div class="col-md-6"><label class="form-label mb-1">TDM 交片日 </label><input type="date" id="adminTdmDate" class="form-control form-control-sm"></div>
-            <div class="col-12"><label class="form-label mb-1">備註 </label><textarea id="adminNotes" class="form-control form-control-sm" rows="2"></textarea></div>
+            <div class="col-12"><label class="form-label mb-1">文案 </label><textarea id="adminNotes" class="form-control form-control-sm" rows="2"></textarea></div>
           </div>
         </div>
         <div class="modal-footer border-0 pt-0"><button class="btn btn-primary w-100 py-2" style="border-radius:8px; font-weight:600;" onclick="saveAdminEdit()">儲存變更</button></div>
@@ -2188,7 +2188,7 @@
           + '<div class="meta">剪接：' + escAdmin(item.editor || "-") + '</div>'
           + '<div class="meta mb-1">IG ' + getAdminBadge(item.normalStatus) + ' / ' + escAdmin(item.normalTargetDate || "-") + '</div>'
           + tdmLine
-          + '<div class="meta mb-2">備註：' + escAdmin(item.notes || "-") + '</div>'
+          + '<div class="meta mb-2">文案：' + escAdmin(item.notes || "-") + '</div>'
           + '<div class="d-flex gap-2"><button class="btn btn-sm btn-outline-dark flex-fill" onclick="openAdminEdit(' + item.rowIndex + ')">修改</button><button class="btn btn-sm btn-outline-danger flex-fill" onclick="deleteAdminProject(' + item.rowIndex + ')">刪除</button></div>'
           + '</div>';
       }).join("") || '<div class="text-muted small text-center py-3">沒有符合的專案</div>';
