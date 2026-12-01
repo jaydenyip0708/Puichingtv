@@ -958,6 +958,10 @@
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
         <span>個人</span>
       </button>
+      <button type="button" class="side-menu-item" onclick="openRedBlue()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 3v18"/></svg>
+        <span>紅藍舞台</span>
+      </button>
       <div style="height:1px; background:#f1f5f9; margin:8px 4px;"></div>
       <button type="button" class="side-menu-item" id="sideAdminBtn" style="display:none;" onclick="openAdminPanel(); closeSideMenu();">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -3199,8 +3203,18 @@
     }
 
 
+    function openRedBlue() {
+      if (!readLoginSession()) {
+        showLoginOverlay();
+        return;
+      }
+      try { sessionStorage.setItem("puiching_rbs_entry", JSON.stringify({ at: Date.now() })); } catch (e) {}
+      location.href = "https://puichingtv.top/rbs";
+    }
+
     function logoutUser() {
       try { localStorage.removeItem(LOGIN_KEY); } catch (e) {}
+      try { sessionStorage.removeItem("puiching_rbs_entry"); } catch (e) {}
       isLoggedIn = false;
       loadStarted = false;
       pendingLoads = 0;
@@ -3623,6 +3637,7 @@
         <div class="me-title">我的專案</div>
         <div id="profileProjects"></div>
       </div>
+      <button type="button" class="me-logout" onclick="openRedBlue()" style="background:#10243f;color:#fff;border-color:#10243f;margin-bottom:10px;">紅藍舞台</button>
       <button type="button" class="me-logout" onclick="logoutUser()">登出</button>
     </div>
   </div>
