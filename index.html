@@ -1321,9 +1321,8 @@
       try {
         const res = await fetch(APPS_SCRIPT_URL, {
           method: "POST",
-          mode: "cors",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: action, payload: payload || {} })
+          body: JSON.stringify(Object.assign({ action: action, payload: payload || {} }, payload || {}))
         });
         const text = await res.text();
         return JSON.parse(text);
@@ -1633,6 +1632,17 @@
       if (addBtn) addBtn.style.display = currentUserIsAdmin ? "" : "none";
     }
 
+
+    function goNextAfterLogin() {
+      try {
+        var next = sessionStorage.getItem("puiching_next");
+        if (!next || next.indexOf("https://puichingtv.top/") !== 0) return;
+        if (next === "https://puichingtv.top/" || next === "https://puichingtv.top") return;
+        sessionStorage.removeItem("puiching_next");
+        location.href = next;
+      } catch (e) {}
+    }
+
     function applySavedLogin(session) {
       var display = document.getElementById("currentUserDisplay");
       if (display) display.innerText = session.name || session.email;
@@ -1644,6 +1654,7 @@
       refreshMemberFromSheet(session.email, session.name);
       recordLoginVisit(session.email, session.name);
       if (!loadStarted) startInitialLoad();
+      goNextAfterLogin();
     }
 
     function refreshMemberFromSheet(email, fallbackName) {
@@ -1740,6 +1751,7 @@
             refreshCabinet(email, memberName);
             showAppChrome();
             if (!loadStarted) startInitialLoad();
+            goNextAfterLogin();
           } else {
             setLoginMsg("沒有權限（" + email + "）", true);
           }
@@ -2227,26 +2239,26 @@
         tdmTargetDate: document.getElementById("adminTdmDate").value,
         notes: document.getElementById("adminNotes").value
       };
-      google.script.run.withSuccessHandler(function(res) {
+      callAppsScript("adminUpdateProject", payload).then(function(res) {
         alert(res.message);
         if (res.success) {
           adminEditModal.hide();
           loadData();
           setTimeout(renderAdminTable, 800);
         }
-      }).adminUpdateProject(payload);
+      }).catch(function(err) { alert("更新失敗：" + err); });
     }
 
     function deleteAdminProject(rowIndex) {
       var item = globalProjectsData.find(function(p) { return p.rowIndex == rowIndex; });
       if (!item || !confirm("確定刪除 「" + item.title + "」 ？")) return;
-      google.script.run.withSuccessHandler(function(res) {
+      callAppsScript("adminDeleteProject", { rowIndex: rowIndex }).then(function(res) {
         alert(res.message);
         if (res.success) {
           loadData();
           setTimeout(renderAdminTable, 800);
         }
-      }).adminDeleteProject(rowIndex);
+      }).catch(function(err) { alert("刪除失敗：" + err); });
     }
 
     function toggleTdmDate(isChecked) {
@@ -2346,8 +2358,7 @@
             var newDate = new Date(oldDate);
             newDate.setMonth(newDate.getMonth() + direction);
             var ymd = newDate.getFullYear() + "-" + String(newDate.getMonth() + 1).padStart(2, "0") + "-" + String(newDate.getDate()).padStart(2, "0");
-            google.script.run
-              .withSuccessHandler(function(res) {
+            callAppsScript("updateEventDate", { rowIndex: props.rowIndex, versionType: props.versionType, newDate: ymd }).then(function(res) {
                 if (res.success) {
                   var item = globalProjectsData.find(function(p) { return p.rowIndex == props.rowIndex; });
                   if (item) {
@@ -2356,9 +2367,8 @@
                   }
                   if (direction < 0) calendar.prev(); else calendar.next();
                   renderCalendarEvents(globalProjectsData);
-                }
-              })
-              .updateEventDate(props.rowIndex, props.versionType, ymd);
+                } else alert(res.message || "改期失敗");
+              }).catch(function(err) { alert("改期失敗：" + err); });
           }
           document.querySelectorAll(".fc-arrow-hover").forEach(function(el) { el.classList.remove("fc-arrow-hover"); });
         },
@@ -2399,11 +2409,10 @@
           var props = info.event.extendedProps;
           var newDate = info.event.startStr.substring(0, 10);
 
-          google.script.run
-            .withSuccessHandler(function(res) {
-              if (!res.success) {
+          callAppsScript("updateEventDate", { rowIndex: props.rowIndex, versionType: props.versionType, newDate: newDate }).then(function(res) {
+              if (!res || !res.success) {
                 info.revert();
-                alert("更新失敗：" + res.message);
+                alert("更新失敗：" + ((res && res.message) || ""));
                 return;
               }
               var item = globalProjectsData.find(function(p) { return p.rowIndex == props.rowIndex; });
@@ -2412,12 +2421,10 @@
                 else item.normalTargetDate = newDate;
               }
               applyFilters();
-            })
-            .withFailureHandler(function(err) {
+            }).catch(function(err) {
               info.revert();
               alert("更新失敗：" + err);
-            })
-            .updateEventDate(props.rowIndex, props.versionType, newDate);
+            });
         },
 
       });
@@ -2489,51 +2496,37 @@
 
     function loadDropdownOptions() {
       startLoading('正在載入類別...');
-      google.script.run
-        .withSuccessHandler(cats => {
+      callAppsScript("getCategories").then(function(cats) {
           initSearchableSelect('catSelect', cats, '', onCategoryChange);
           initSearchableSelect('filterCategory', cats, '所有節目', applyFilters);
           var titleEl = document.getElementById("titleInput");
           if (titleEl) titleEl.addEventListener("input", onTitleInput);
           finishLoading();
-        })
-        .withFailureHandler(() => finishLoading())
-        .getCategories();
-      
+        }).catch(function() { finishLoading(); });
       startLoading('正在載入負責人...');
-      google.script.run
-        .withSuccessHandler(managers => {
+      callAppsScript("getProjectManagers").then(function(managers) {
           managersList = managers || [];
           initSearchableSelect('leaderSelect', managers);
           initSearchableSelect('filterLeader', managers, '所有負責人', applyFilters);
           finishLoading();
-        })
-        .withFailureHandler(() => finishLoading())
-        .getProjectManagers();
-
+        }).catch(function() { finishLoading(); });
       startLoading('正在載入成員...');
-      google.script.run
-        .withSuccessHandler(members => {
+      callAppsScript("getMembers").then(function(members) {
           membersList = members || [];
           initSearchableSelect('editorSelect', members);
           initSearchableSelect('filterEditor', members, '所有剪接師', applyFilters);
           finishLoading();
-        })
-        .withFailureHandler(() => finishLoading())
-        .getMembers();
+        }).catch(function() { finishLoading(); });
     }
 
     function loadData() {
       startLoading('正在載入專案資料...');
-      google.script.run
-        .withSuccessHandler(items => {
+      callAppsScript("getProjects").then(function(items) {
           globalProjectsData = items || [];
           applyFilters();
           renderCalendarEvents(globalProjectsData);
           finishLoading();
-        })
-        .withFailureHandler(() => finishLoading())
-        .getProjects();
+        }).catch(function() { finishLoading(); });
     }
 
     function applyFilters() {
@@ -2836,7 +2829,7 @@
       btn.disabled = true;
       btn.innerText = '建立中 ...';
 
-      google.script.run.withSuccessHandler(res => {
+      callAppsScript("addProject", form).then(function(res) {
         alert(res.message);
         form.reset();
         document.getElementById('tdmDateGroup').style.display = 'none';
@@ -2844,7 +2837,11 @@
         btn.innerText = '建立項目';
         loadDropdownOptions();
         loadData();
-      }).addProject(form);
+      }).catch(function(err) {
+        btn.disabled = false;
+        btn.innerText = '建立項目';
+        alert("建立失敗：" + err);
+      });
     }
 
     function openModal(rowIndex, versionType = 'normal') {
@@ -2903,16 +2900,29 @@
       btn.disabled = true;
       btn.innerText = '儲存中 ...';
 
-      google.script.run.withSuccessHandler(res => {
+      callAppsScript("updateVersionProgress", {
+        rowIndex: rowIndex,
+        versionType: versionType,
+        status: status,
+        notes: notes,
+        leader: leader,
+        editor: editor,
+        normalTargetDate: normalTargetDate,
+        tdmTargetDate: tdmTargetDate
+      }).then(function(res) {
         btn.disabled = false;
         btn.innerText = '儲存變更';
+        if (!res || res.success === false) {
+          alert("更新失敗：" + ((res && res.message) || ""));
+          return;
+        }
         updateModal.hide();
         loadData();
-      }).withFailureHandler(err => {
+      }).catch(function(err) {
         btn.disabled = false;
         btn.innerText = '儲存變更';
-        alert('更新失敗 :' + err.toString());
-      }).updateVersionProgress(rowIndex, versionType, status, notes, leader, editor, normalTargetDate, tdmTargetDate);
+        alert('更新失敗：' + err);
+      });
     }
 
     function startInitialLoadForRefresh() {
