@@ -193,6 +193,24 @@
       font-weight: 600 !important;
       border-radius: 6px !important;
       margin-bottom: 2px !important;
+      max-width: 100%;
+      overflow: hidden !important;
+    }
+    #calendar .fc-daygrid-day-frame,
+    #calendar .fc-daygrid-day-events,
+    #calendar .fc-daygrid-event-harness,
+    #calendar .fc-daygrid-event {
+      max-width: 100%;
+      overflow: hidden;
+    }
+    #calendar .cal-chip {
+      display: block;
+      box-sizing: border-box;
+      width: 100%;
+      max-width: 100%;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
     }
 
     .nav-pills .nav-link {
