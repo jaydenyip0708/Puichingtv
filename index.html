@@ -1335,19 +1335,32 @@
   <script>
 
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwb3BYfL_OAtOshuJVL93fs0XvgV1mXGnL7VWtdPh7CxBJYs31h_ZjBDYD89DD7NwGS/exec";
-    async function callAppsScript(action, payload) {
-      try {
-        const res = await fetch(APPS_SCRIPT_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(Object.assign({ action: action, payload: payload || {} }, payload || {}))
-        });
-        const text = await res.text();
-        return JSON.parse(text);
-      } catch (err) {
-        console.error("callAppsScript error:", err);
-        throw err;
-      }
+    function callAppsScript(action, payload) {
+      return new Promise(function(resolve, reject) {
+        var cb = "cb" + Date.now() + Math.floor(Math.random() * 100000);
+        var script = document.createElement("script");
+        var timer = setTimeout(function() {
+          cleanup();
+          reject(new Error("連線逾時"));
+        }, 20000);
+        function cleanup() {
+          clearTimeout(timer);
+          try { delete window[cb]; } catch (e) {}
+          if (script.parentNode) script.parentNode.removeChild(script);
+        }
+        window[cb] = function(data) {
+          cleanup();
+          resolve(data);
+        };
+        script.onerror = function() {
+          cleanup();
+          reject(new Error("連線失敗"));
+        };
+        var url = APPS_SCRIPT_URL + "?action=" + encodeURIComponent(action) + "&callback=" + cb;
+        if (payload != null) url += "&payload=" + encodeURIComponent(JSON.stringify(payload));
+        script.src = url;
+        document.body.appendChild(script);
+      });
     }
 
     let updateModal;
@@ -2846,8 +2859,13 @@
       const btn = document.getElementById('subBtn');
       btn.disabled = true;
       btn.innerText = '建立中 ...';
-
-      callAppsScript("addProject", form).then(function(res) {
+      var data = {};
+      Array.prototype.forEach.call(form.elements, function(el) {
+        if (!el.name || el.disabled) return;
+        if (el.type === "checkbox") data[el.name] = el.checked;
+        else data[el.name] = el.value;
+      });
+      callAppsScript("addProject", data).then(function(res) {
         alert(res.message);
         form.reset();
         document.getElementById('tdmDateGroup').style.display = 'none';
