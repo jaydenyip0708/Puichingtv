@@ -83,7 +83,23 @@
     function current() { return items[index] || null; }
     function noteFor(item) {
       if (!item || role === "timecode") return "";
-      return item[ROLE_KEY[role]] || "";
+      var key = ROLE_KEY[role];
+      var cues = item.cues || [];
+      if (!cues.length && item[key]) return item[key];
+      return cues.map(function(cue, i) {
+        var text = cue[key] || "";
+        if (!text) return "";
+        return (cue.time || ("時段 " + (i + 1))) + "：" + text;
+      }).filter(Boolean).join("\n");
+    }
+    function cueRows(item) {
+      var cues = (item && item.cues) || [];
+      if (!cues.length) return "";
+      return cues.map(function(cue, i) {
+        var label = cue.time || ("時段 " + (i + 1));
+        var text = role === "timecode" ? [cue.light, cue.spotlight, cue.sound].filter(Boolean).join(" / ") : (cue[ROLE_KEY[role]] || "");
+        return '<div class="card"><div class="meta">' + esc(label) + '</div><div>' + esc(text || "未填") + '</div></div>';
+      }).join("");
     }
 
     function renderHome() {
@@ -143,9 +159,8 @@
       var html = '<div class="split"><div>';
       html += '<div class="now-label">目前</div>';
       html += '<div class="now-title">' + (item ? groupLabel(index) : "未有組別") + '</div>';
-      html += '<div class="card"><b>' + esc(item ? item.title : "") + '</b><div class="meta">' + esc(item ? item.people : "") + '</div>';
-      if (noteFor(item)) html += '<div class="note">' + esc(noteFor(item)) + '</div>';
-      html += '</div>';
+      html += '<div class="card"><b>' + esc(item ? item.title : "") + '</b><div class="meta">' + esc(item ? item.people : "") + '</div></div>';
+      html += cueRows(item);
       if (role === "timecode") {
         html += '<div class="controls"><button class="ghost" onclick="move(-1)">上一項</button><button onclick="move(1)">下一項</button></div>';
       }
