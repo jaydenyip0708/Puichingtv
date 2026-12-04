@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>26/27學年 第八屆紅藍舞台報名表</title>
+  <title>26/27學年 第八屆紅藍舞台報名表（競賽組）</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
   <style>
@@ -74,7 +74,7 @@
   <header class="top">
     <div class="top-inner">
       <p class="kicker">26/27 學年</p>
-      <h1>第八屆紅藍舞台報名表</h1>
+      <h1>第八屆紅藍舞台報名表（競賽組）</h1>
       <p class="sub">歡迎大家參加第八屆紅藍舞台</p>
     </div>
   </header>
@@ -176,6 +176,7 @@
 
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script>
+    var GROUP = "competition";
     var APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwCcwpUt1j_JTa6aXTRiQ2dL4UCtCT5RzvRpE7buBozuxHC2Q3sB8bhzc8HkIT22yUl/exec";
     var GOOGLE_CLIENT_ID = "842172643393-rgaomajla5lpv6013m2rrk3taurvc5c6.apps.googleusercontent.com";
     var KEY = "redblue_stage_session";
@@ -287,7 +288,7 @@
       var status = document.getElementById("statusBox");
       status.className = "status show";
       status.innerText = "正在讀取你的報名紀錄...";
-      fetch(APPS_SCRIPT_URL + "?action=getMyRegistration&email=" + encodeURIComponent(email))
+      fetch(APPS_SCRIPT_URL + "?action=getMyRegistration&group=" + GROUP + "&email=" + encodeURIComponent(email))
         .then(function(r) { return r.json(); })
         .then(function(res) {
           if (res && res.deadline) applyDeadline(res);
@@ -379,7 +380,7 @@
       var btn = document.getElementById("submitBtn");
       btn.disabled = true;
       btn.innerText = "提交中...";
-      fetch(APPS_SCRIPT_URL + "?action=submitRegistration&payload=" + encodeURIComponent(JSON.stringify(data)))
+      fetch(APPS_SCRIPT_URL + "?action=submitRegistration&group=" + GROUP + "&payload=" + encodeURIComponent(JSON.stringify(data)))
         .then(function(r) { return r.json(); })
         .then(function(res) {
           btn.disabled = false;
