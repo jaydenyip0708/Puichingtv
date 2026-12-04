@@ -1,1 +1,409 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>26/27學年 第八屆紅藍舞台報名表（表演組）</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #fff; color: #10243f; font-family: "Noto Sans TC", "PingFang HK", "Microsoft JhengHei", Arial, sans-serif; font-size: 16px; line-height: 1.55; }
+    .wrap { max-width: 680px; margin: 0 auto 48px; padding: 0 12px; background: #fff; }
+    .top { position: relative; overflow: hidden; background: #10243f; }
+    .top::before {
+      content: "";
+      position: absolute;
+      inset: -12px;
+      background:
+        linear-gradient(rgba(255,255,255,.62), rgba(255,255,255,.62)),
+        url("https://raw.githubusercontent.com/jaydenyip0708/Puichingtv/main/rbs/poster916") center / cover no-repeat;
+      filter: blur(5px);
+      transform: scale(1.04);
+    }
+    @media (min-width: 900px) {
+      .top::before { background-image: linear-gradient(rgba(255,255,255,.62), rgba(255,255,255,.62)), url("https://raw.githubusercontent.com/jaydenyip0708/Puichingtv/main/rbs/poster169"); }
+    }
+    .top-inner { position: relative; z-index: 1; max-width: 680px; margin: 0 auto; padding: 28px 24px 22px; color: #10243f; }
+    .kicker { margin: 0 0 6px; color: #10243f; font-size: 13px; font-weight: 500; letter-spacing: .04em; }
+    h1 { font-size: 28px; line-height: 1.3; margin: 0; font-weight: 700; color: #10243f; }
+    .sub { margin: 8px 0 0; color: #10243f; font-size: 15px; }
+    .panel { background: #fff; border: 1px solid #e3e8ef; border-radius: 8px; margin: 14px 0; box-shadow: 0 1px 2px rgba(16,36,63,.04); }
+    .panel-h { background: #fff; color: #10243f; font-size: 15px; font-weight: 700; padding: 16px 22px 0; border-left: 4px solid #10243f; }
+    .panel-b { padding: 10px 22px 20px; }
+    .facts { width: 100%; border-collapse: collapse; margin-top: 6px; }
+    .facts th, .facts td { text-align: left; padding: 8px 0; border-bottom: 1px solid #eef1f5; vertical-align: top; font-weight: 400; }
+    .facts th { width: 80px; color: #5b6b80; font-weight: 600; }
+    .facts tr:last-child th, .facts tr:last-child td { border-bottom: none; }
+    .copy { margin: 6px 0 12px; }
+    .rule { border-left: 4px solid #10243f; background: #f7f9fc; padding: 10px 12px; margin: 0; font-weight: 700; }
+    label.field { display: block; font-weight: 700; margin: 0 0 6px; font-size: 15px; color: #10243f; }
+    .req { color: #b42318; margin-left: 2px; }
+    .hint { display: block; font-weight: 400; color: #5b6b80; font-size: 12px; margin-top: 2px; }
+    .row { margin: 16px 0; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    input[type="text"], input[type="tel"], textarea { width: 100%; border: 1px solid #d5dce6; border-radius: 4px; padding: 10px 12px; font-size: 16px; font-family: inherit; background: #fff; color: #10243f; }
+    input:focus, textarea:focus { outline: none; border-color: #10243f; box-shadow: 0 0 0 2px rgba(16,36,63,.12); }
+    textarea { min-height: 84px; }
+    .checks { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 16px; }
+    .check { display: flex; align-items: center; gap: 10px; margin: 8px 0; font-size: 15px; }
+    .check input { width: 16px; height: 16px; accent-color: #10243f; }
+    .other { grid-column: 1 / -1; }
+    .other input[type="text"] { flex: 1; margin-left: 4px; }
+    #googleLogin { width: 100%; max-width: 360px; border: 1px solid #d5dce6; background: #fff; color: #3c4043; border-radius: 4px; padding: 11px 16px; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer; }
+    #form { display: none; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
+    #submitBtn, #newBtn { background: #10243f; color: #fff; border: 1px solid #10243f; border-radius: 4px; padding: 10px 22px; font-size: 15px; font-weight: 700; cursor: pointer; }
+    #newBtn { background: #fff; color: #10243f; }
+    button:disabled { opacity: .5; }
+    .msg { display: none; margin-top: 12px; padding: 12px; border-radius: 4px; background: #fff5f5; color: #b42318; border: 1px solid #fecaca; }
+    .msg.show { display: block; }
+    .msg.err { background: #fff5f5; color: #b42318; font-weight: 700; }
+    .status { display: none; background: #fff; border: 1px solid #d5dce6; border-left: 4px solid #10243f; border-radius: 4px; padding: 12px 14px; margin: 14px 0; color: #10243f; }
+    .status.show { display: block; }
+    .account { margin-top: 10px; color: #10243f; font-size: 14px; }
+    .foot { color: #5b6b80; font-size: 12px; margin: 12px 0 0; }
+    @media (max-width: 640px) {
+      h1 { font-size: 22px; }
+      .grid, .checks { grid-template-columns: 1fr; }
+      .actions button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <p class="kicker">26/27 學年</p>
+      <h1>第八屆紅藍舞台報名表（表演組）</h1>
+      <p class="sub">歡迎大家參加第八屆紅藍舞台</p>
+    </div>
+  </header>
+  <div class="wrap">
+    <section class="panel">
+      <div class="panel-h">活動資料</div>
+      <div class="panel-b">
+        <table class="facts">
+          <tr><th>日期</th><td>1月25日（星期一）</td></tr>
+          <tr><th>時間</th><td>17:30</td></tr>
+          <tr><th>地點</th><td>H8 禮堂</td></tr>
+          <tr><th>對象</th><td>兩校部師生、校友</td></tr>
+          <tr><th>截止</th><td id="deadlineText">讀取中...</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-h">報名說明</div>
+      <div class="panel-b">
+        <p class="copy">
+          表現形式及題材不限。請大家盡情發揮創意。<br>
+          歡迎校友、032、188 報名，個人或組隊都可以。
+        </p>
+        <p class="rule">每人最多只能參加兩組（不限個人或團隊）。</p>
+        <p class="foot">請先用 @g.puiching.edu.mo 登入。本表會收集作答者的電子郵件地址。</p>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-h">登入</div>
+      <div class="panel-b" id="loginGate">
+        <button type="button" id="googleLogin" onclick="doGoogleLogin()">
+          <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3.1l5.7-5.7C34.2 6.1 29.4 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.2-.1-2.3-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 16 19 12 24 12c3.1 0 5.8 1.2 8 3.1l5.7-5.7C34.2 6.1 29.4 4 24 4 16.3 4 9.6 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 10-2 13.6-5.2l-6.3-5.3C29.2 35.1 26.7 36 24 36c-5.3 0-9.7-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-1.1 3.2-3.5 5.7-6.6 7.1l6.3 5.3C37.4 38.3 44 34 44 24c0-1.2-.1-2.3-.4-3.5z"/></svg>
+          Log in with Google
+        </button>
+        <div class="account" id="loginEmail"></div>
+        <div class="msg" id="loginMsg"></div>
+      </div>
+    </section>
+
+    <div class="status" id="statusBox"></div>
+
+    <form id="form">
+      <section class="panel">
+        <div class="panel-h">組長資料</div>
+        <div class="panel-b">
+          <div class="row">
+            <label class="field">組長姓名 <span class="req">*</span></label>
+            <input type="text" name="leaderName" required>
+          </div>
+          <div class="row">
+            <label class="field">組長班別或級社 <span class="req">*</span><span class="hint">例：S6A / 恩社。校友填級社，在讀同學填班級。</span></label>
+            <input type="text" name="leaderClass" required>
+          </div>
+          <div class="grid">
+            <div class="row">
+              <label class="field">組長聯絡電話 <span class="req">*</span></label>
+              <input type="tel" name="phone" required>
+            </div>
+            <div class="row">
+              <label class="field">組長 WeChat ID <span class="req">*</span></label>
+              <input type="text" name="wechat" required>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-h">組員及表演</div>
+        <div class="panel-b">
+          <div class="row">
+            <label class="field">組員姓名及班別 <span class="req">*</span><span class="hint">例：XXX XXX S6A, XXX S6C。個人參賽可填「個人」。</span></label>
+            <textarea name="members" required></textarea>
+          </div>
+          <div class="row">
+            <label class="field">表演內容 <span class="req">*</span></label>
+            <div class="checks">
+              <label class="check"><input type="checkbox" name="performance" value="唱歌"> 唱歌</label>
+              <label class="check"><input type="checkbox" name="performance" value="跳舞"> 跳舞</label>
+              <label class="check"><input type="checkbox" name="performance" value="變魔術"> 變魔術</label>
+              <label class="check"><input type="checkbox" name="performance" value="寵物表演"> 寵物表演</label>
+              <label class="check"><input type="checkbox" name="performance" value="廚藝表演"> 廚藝表演</label>
+              <label class="check"><input type="checkbox" name="performance" value="樂器表演"> 樂器表演</label>
+              <label class="check other"><input type="checkbox" name="performance" value="其他" id="otherCheck"> 其他：<input type="text" id="otherText"></label>
+            </div>
+          </div>
+          <input type="hidden" id="email">
+          <input type="hidden" id="rowIndex">
+          <div class="actions">
+            <button type="submit" id="submitBtn">提交</button>
+            <button type="button" id="newBtn" onclick="startNew()">新增另一組</button>
+          </div>
+          <div class="msg" id="msg"></div>
+        </div>
+      </section>
+    </form>
+  </div>
+
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script>
+    var GROUP = "performance";
+    var APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwCcwpUt1j_JTa6aXTRiQ2dL4UCtCT5RzvRpE7buBozuxHC2Q3sB8bhzc8HkIT22yUl/exec";
+    var GOOGLE_CLIENT_ID = "842172643393-rgaomajla5lpv6013m2rrk3taurvc5c6.apps.googleusercontent.com";
+    var KEY = "redblue_stage_session";
+    var googleAuthClient = null;
+    var loggedEmail = "";
+    var deadlineClosed = false;
+
+    function applyDeadline(info) {
+      var text = (info && info.deadline) ? info.deadline : "未設定";
+      deadlineClosed = !!(info && info.closed);
+      var el = document.getElementById("deadlineText");
+      if (el) el.innerText = text + (deadlineClosed ? "（已截止）" : "");
+      var form = document.getElementById("form");
+      if (!form) return;
+      Array.from(form.querySelectorAll("input, textarea, button")).forEach(function(node) {
+        if (node.id === "email" || node.id === "rowIndex") return;
+        node.disabled = deadlineClosed;
+      });
+      if (deadlineClosed) {
+        var status = document.getElementById("statusBox");
+        status.className = "status show";
+        status.innerText = "已過修改／呈交截止日期（" + text + "）。";
+      }
+    }
+
+    function loadDeadline() {
+      fetch(APPS_SCRIPT_URL + "?action=getDeadline")
+        .then(function(r) { return r.json(); })
+        .then(function(res) { applyDeadline(res || {}); })
+        .catch(function() {
+          var el = document.getElementById("deadlineText");
+          if (el) el.innerText = "讀取失敗";
+        });
+    }
+
+    function show(id, text, isError) {
+      var msg = document.getElementById(id);
+      if (!msg) return;
+      msg.className = "msg" + (text ? " show" + (isError ? " err" : "") : "");
+      msg.innerText = text || "";
+    }
+
+    function saveLocal(extra) {
+      var form = document.getElementById("form");
+      var checked = Array.from(form.querySelectorAll('input[name="performance"]:checked')).map(function(el) { return el.value; });
+      var data = {
+        email: loggedEmail,
+        rowIndex: document.getElementById("rowIndex").value,
+        leaderName: form.leaderName.value,
+        leaderClass: form.leaderClass.value,
+        phone: form.phone.value,
+        wechat: form.wechat.value,
+        members: form.members.value,
+        performance: checked.map(function(item) { return item === "其他" ? "其他：" + document.getElementById("otherText").value.trim() : item; }).join("、"),
+        updatedAt: new Date().toISOString()
+      };
+      if (extra) Object.keys(extra).forEach(function(k) { data[k] = extra[k]; });
+      try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {}
+    }
+
+    function readLocal() {
+      try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { return null; }
+    }
+
+    function doGoogleLogin() {
+      show("loginMsg", "", false);
+      if (!window.google || !google.accounts || !google.accounts.oauth2) {
+        show("loginMsg", "Google 服務尚未載入，請重新整理", true);
+        return;
+      }
+      if (!googleAuthClient) {
+        googleAuthClient = google.accounts.oauth2.initTokenClient({
+          client_id: GOOGLE_CLIENT_ID,
+          scope: "openid email profile",
+          callback: function(tokenResponse) {
+            if (!tokenResponse || tokenResponse.error || !tokenResponse.access_token) {
+              show("loginMsg", "登入已取消", true);
+              return;
+            }
+            fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
+              headers: { Authorization: "Bearer " + tokenResponse.access_token }
+            }).then(function(r) { return r.json(); }).then(function(info) {
+              var email = (info.email || "").trim().toLowerCase();
+              if (!email.endsWith("@g.puiching.edu.mo")) {
+                loggedEmail = "";
+                document.getElementById("email").value = "";
+                document.getElementById("form").style.display = "none";
+                document.getElementById("loginEmail").innerText = email ? ("目前帳號：" + email) : "";
+                show("loginMsg", "沒有權限", true);
+                return;
+              }
+              loggedEmail = email;
+              document.getElementById("email").value = email;
+              document.getElementById("loginEmail").innerText = "已登入：" + email;
+              show("loginMsg", "", false);
+              document.getElementById("form").style.display = "block";
+              document.getElementById("googleLogin").innerText = "切換 Google 帳號";
+              loadLatest(email);
+            }).catch(function() {
+              show("loginMsg", "無法取得帳號資料", true);
+            });
+          }
+        });
+      }
+      googleAuthClient.requestAccessToken({ prompt: "select_account" });
+    }
+
+    function loadLatest(email) {
+      var status = document.getElementById("statusBox");
+      status.className = "status show";
+      status.innerText = "正在讀取你的報名紀錄...";
+      fetch(APPS_SCRIPT_URL + "?action=getMyRegistration&group=" + GROUP + "&email=" + encodeURIComponent(email))
+        .then(function(r) { return r.json(); })
+        .then(function(res) {
+          if (res && res.deadline) applyDeadline(res);
+          if (res && res.success && res.data) {
+            fillForm(res.data);
+            saveLocal();
+            status.innerText = deadlineClosed
+              ? "已過截止日期，以下只可查看。"
+              : "這是你最新的報名進度，可以修改後再更新。已報名 " + (res.count || 1) + " 組。";
+            return;
+          }
+          var local = readLocal();
+          if (local && local.email === email && (local.leaderName || local.members || local.performance)) {
+            fillForm(local);
+            status.innerText = "這部裝置有上次未完成或最新進度，可以繼續修改後提交。";
+            return;
+          }
+          status.className = "status";
+        }).catch(function() {
+          var local = readLocal();
+          if (local && local.email === email) {
+            fillForm(local);
+            status.className = "status show";
+            status.innerText = "暫時讀不到伺服器，已顯示這部裝置的最新進度。";
+          } else {
+            status.className = "status";
+          }
+        });
+    }
+
+    function fillForm(item) {
+      var form = document.getElementById("form");
+      form.leaderName.value = item.leaderName || "";
+      form.leaderClass.value = item.leaderClass || "";
+      form.phone.value = item.phone || "";
+      form.wechat.value = item.wechat || "";
+      form.members.value = item.members || "";
+      document.getElementById("rowIndex").value = item.rowIndex || "";
+      document.getElementById("submitBtn").innerText = item.rowIndex ? "更新進度" : "提交";
+      var parts = String(item.performance || "").split("、");
+      form.querySelectorAll('input[name="performance"]').forEach(function(box) { box.checked = false; });
+      document.getElementById("otherText").value = "";
+      parts.forEach(function(part) {
+        if (!part) return;
+        if (part.indexOf("其他：") === 0) {
+          document.getElementById("otherCheck").checked = true;
+          document.getElementById("otherText").value = part.replace("其他：", "");
+        } else {
+          var box = form.querySelector('input[name="performance"][value="' + part + '"]');
+          if (box) box.checked = true;
+        }
+      });
+    }
+
+    function startNew() {
+      document.getElementById("rowIndex").value = "";
+      document.getElementById("submitBtn").innerText = "提交";
+      document.getElementById("statusBox").className = "status show";
+      document.getElementById("statusBox").innerText = "正在新增另一組。每人最多兩組。";
+    }
+
+    document.getElementById("form").addEventListener("input", function() { if (loggedEmail) saveLocal(); });
+    document.getElementById("form").addEventListener("submit", function(e) {
+      e.preventDefault();
+      var form = e.target;
+      var checked = Array.from(form.querySelectorAll('input[name="performance"]:checked')).map(function(el) { return el.value; });
+      var other = document.getElementById("otherText").value.trim();
+      if (!checked.length) { show("msg", "請選擇表演內容", true); return; }
+      if (checked.indexOf("其他") !== -1 && !other) { show("msg", "選擇「其他」請填寫內容", true); return; }
+      var performance = checked.map(function(item) { return item === "其他" ? "其他：" + other : item; }).join("、");
+      if (deadlineClosed) { show("msg", "已過修改／呈交截止日期", true); return; }
+      var email = (loggedEmail || "").toLowerCase();
+      if (!email.endsWith("@g.puiching.edu.mo")) {
+        document.getElementById("form").style.display = "none";
+        show("loginMsg", "沒有權限", true);
+        return;
+      }
+      var data = {
+        rowIndex: document.getElementById("rowIndex").value,
+        leaderName: form.leaderName.value.trim(),
+        leaderClass: form.leaderClass.value.trim(),
+        phone: form.phone.value.trim(),
+        wechat: form.wechat.value.trim(),
+        members: form.members.value.trim(),
+        performance: performance,
+        email: email
+      };
+      saveLocal(data);
+      var btn = document.getElementById("submitBtn");
+      btn.disabled = true;
+      btn.innerText = "提交中...";
+      fetch(APPS_SCRIPT_URL + "?action=submitRegistration&group=" + GROUP + "&payload=" + encodeURIComponent(JSON.stringify(data)))
+        .then(function(r) { return r.json(); })
+        .then(function(res) {
+          btn.disabled = false;
+          btn.innerText = data.rowIndex ? "更新進度" : "提交";
+          show("msg", (res && res.message) || "提交失敗", !(res && res.success));
+          if (res && res.success && res.rowIndex) {
+            document.getElementById("rowIndex").value = res.rowIndex;
+            btn.innerText = "更新進度";
+            saveLocal();
+          }
+        }).catch(function(err) {
+          btn.disabled = false;
+          btn.innerText = "提交";
+          show("msg", "提交失敗：" + err, true);
+        });
+    });
+
+    loadDeadline();
+    var saved = readLocal();
+    if (saved && saved.email) {
+      document.getElementById("loginEmail").innerText = "這部裝置上次使用：" + saved.email + "。請再登入以載入最新進度。";
+    }
+  </script>
+</body>
+</html>
 
