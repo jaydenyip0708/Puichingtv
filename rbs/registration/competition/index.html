@@ -176,7 +176,7 @@
 
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script>
-    var GROUP = "performance";
+    var GROUP = "competition";
     var APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwCcwpUt1j_JTa6aXTRiQ2dL4UCtCT5RzvRpE7buBozuxHC2Q3sB8bhzc8HkIT22yUl/exec";
     var GOOGLE_CLIENT_ID = "842172643393-rgaomajla5lpv6013m2rrk3taurvc5c6.apps.googleusercontent.com";
     var KEY = "redblue_stage_session";
@@ -367,6 +367,7 @@
         return;
       }
       var data = {
+        group: GROUP,
         rowIndex: document.getElementById("rowIndex").value,
         leaderName: form.leaderName.value.trim(),
         leaderClass: form.leaderClass.value.trim(),
