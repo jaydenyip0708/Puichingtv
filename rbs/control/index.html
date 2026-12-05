@@ -99,9 +99,9 @@
       document.getElementById("backBtn").style.display = "none";
       document.getElementById("title").innerText = "紅藍舞台 Control";
       document.getElementById("app").innerHTML =
-        '<div class="card"><b>第八屆紅藍舞台</b><div class="meta">Timecode 是這項由 00:00 開始的第幾秒。燈光、Spotlight、Sound 跟著同一個項目和同一個時間。</div></div>' +
+        '<div class="card"><b>第八屆紅藍舞台</b><div class="meta">分為每一組。同一時間只用一組，Timecode 由 00:00 開始。</div></div>' +
         '<div class="roles">' +
-        '<button class="role" onclick="choose(\'timecode\')"><b>Timecode</b><span class="meta">控制時間。每一項由 00:00 開始</span></button>' +
+        '<button class="role" onclick="choose(\'timecode\')"><b>Timecode</b><span class="meta">切換目前組別，時間由 00:00 開始</span></button>' +
         '<button class="role" onclick="choose(\'light\')"><b>燈光</b><span class="meta">看到同一個時間</span></button>' +
         '<button class="role" onclick="choose(\'spotlight\')"><b>Spotlight</b><span class="meta">看到同一個時間</span></button>' +
         '<button class="role" onclick="choose(\'sound\')"><b>Sound</b><span class="meta">看到同一個時間</span></button>' +
@@ -154,7 +154,7 @@
       var item = items[index] || null;
       var next = items[index + 1];
       var html = '<div class="split"><div>';
-      html += '<div class="now-label">這項由 00:00 開始</div>';
+      html += '<div class="now-label">同一時間只用一組 · 由 00:00 開始</div>';
       html += '<div class="clock" id="clock">' + fmt(elapsed()) + '</div>';
       html += '<div class="now-title">' + (item ? groupLabel(index) : "未有組別") + '</div>';
       html += '<div class="card"><b>' + esc(item ? item.title : "") + '</b><div class="meta">' + esc(item ? item.people : "") + '</div></div>';
@@ -168,7 +168,7 @@
       if (!items.length) html += '<div class="card">未有項目。請在「節目流程」填寫。</div>';
       items.forEach(function(row, i) {
         var cls = "item" + (i < index ? " past" : i === index ? " current" : i === index + 1 ? " next" : "");
-        html += '<div class="' + cls + '" id="item-' + i + '" onclick="jump(' + i + ')"><div class="no">' + groupLabel(i) + '</div><div class="title">' + esc(row.title) + '</div><div class="meta">' + esc(row.people) + '</div></div>';
+        html += '<div class="' + cls + '" id="item-' + i + '" onclick="jump(' + i + ')"><div class="no">' + groupLabel(i) + (i === index ? ' · 使用中' : '') + '</div><div class="title">' + esc(row.title) + '</div><div class="meta">' + esc(row.people) + '</div></div>';
       });
       html += '</div></div>';
       document.getElementById("app").innerHTML = html;
