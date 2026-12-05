@@ -87,7 +87,7 @@
           <tr><th>時間</th><td>17:30</td></tr>
           <tr><th>地點</th><td>H8 禮堂</td></tr>
           <tr><th>對象</th><td>兩校部師生、校友</td></tr>
-          <tr><th>截止</th><td id="deadlineText">讀取中...</td></tr>
+          <tr><th>截止</th><td id="deadlineText">讀取中...</td></tr><tr><th>狀態</th><td id="statusText">讀取中...</td></tr>
         </table>
       </div>
     </section>
@@ -185,10 +185,11 @@
     var deadlineClosed = false;
 
     function applyDeadline(info) {
-      var text = (info && info.deadline) ? info.deadline : "未設定";
       deadlineClosed = !!(info && info.closed);
       var el = document.getElementById("deadlineText");
-      if (el) el.innerText = text + (deadlineClosed ? "（已截止）" : "");
+      if (el) el.innerText = (info && info.deadline) ? info.deadline : "未設定";
+      var status = document.getElementById("statusText");
+      if (status) status.innerText = deadlineClosed ? "關閉" : "開啟";
       var form = document.getElementById("form");
       if (!form) return;
       Array.from(form.querySelectorAll("input, textarea, button")).forEach(function(node) {
@@ -203,7 +204,7 @@
     }
 
     function loadDeadline() {
-      fetch(APPS_SCRIPT_URL + "?action=getDeadline")
+      fetch(APPS_SCRIPT_URL + "?action=getDeadline&group=" + GROUP)
         .then(function(r) { return r.json(); })
         .then(function(res) { applyDeadline(res || {}); })
         .catch(function() {
@@ -359,7 +360,7 @@
       if (!checked.length) { show("msg", "請選擇表演內容", true); return; }
       if (checked.indexOf("其他") !== -1 && !other) { show("msg", "選擇「其他」請填寫內容", true); return; }
       var performance = checked.map(function(item) { return item === "其他" ? "其他：" + other : item; }).join("、");
-      if (deadlineClosed) { show("msg", "已過修改／呈交截止日期", true); return; }
+      if (deadlineClosed) { show("msg", "報名已關閉", true); return; }
       var email = (loggedEmail || "").toLowerCase();
       if (!email.endsWith("@g.puiching.edu.mo")) {
         document.getElementById("form").style.display = "none";
