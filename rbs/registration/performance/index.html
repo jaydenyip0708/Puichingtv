@@ -87,7 +87,7 @@
           <tr><th>時間</th><td>17:30</td></tr>
           <tr><th>地點</th><td>H8 禮堂</td></tr>
           <tr><th>對象</th><td>兩校部師生、校友</td></tr>
-          <tr><th>截止</th><td id="deadlineText">讀取中...</td></tr><tr><th>狀態</th><td id="statusText">讀取中...</td></tr>
+          <tr><th>截止</th><td id="deadlineText">讀取中...</td></tr>
         </table>
       </div>
     </section>
@@ -185,22 +185,28 @@
     var deadlineClosed = false;
 
     function applyDeadline(info) {
+      var expired = !!(info && info.expired);
       deadlineClosed = !!(info && info.closed);
       var el = document.getElementById("deadlineText");
       if (el) el.innerText = (info && info.deadline) ? info.deadline : "未設定";
-      var status = document.getElementById("statusText");
-      if (status) status.innerText = deadlineClosed ? "關閉" : "開啟";
       var form = document.getElementById("form");
-      if (!form) return;
-      Array.from(form.querySelectorAll("input, textarea, button")).forEach(function(node) {
-        if (node.id === "email" || node.id === "rowIndex") return;
-        node.disabled = deadlineClosed;
-      });
+      var login = document.getElementById("loginGate");
       if (deadlineClosed) {
-        var status = document.getElementById("statusBox");
-        status.className = "status show";
-        status.innerText = "已過修改／呈交截止日期（" + text + "）。";
+        if (form) form.style.display = "none";
+        if (login) login.style.display = "none";
+        var box = document.getElementById("statusBox");
+        if (!box) {
+          box = document.createElement("section");
+          box.id = "statusBox";
+          box.className = "panel";
+          var wrap = document.querySelector(".wrap");
+          if (wrap) wrap.insertBefore(box, wrap.firstChild);
+        }
+        box.className = "panel";
+        box.innerHTML = '<div class="panel-h">' + (expired ? "已結束" : "暫時關閉") + '</div><div class="panel-b"><p class="copy">' + (expired ? "報名已結束。" : "報名暫時關閉。") + '</p></div>';
+        return;
       }
+      if (form) form.style.display = "";
     }
 
     function loadDeadline() {
