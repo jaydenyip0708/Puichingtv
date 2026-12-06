@@ -179,7 +179,7 @@
     var GROUP = "performance";
     var APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwCcwpUt1j_JTa6aXTRiQ2dL4UCtCT5RzvRpE7buBozuxHC2Q3sB8bhzc8HkIT22yUl/exec";
     var GOOGLE_CLIENT_ID = "842172643393-rgaomajla5lpv6013m2rrk3taurvc5c6.apps.googleusercontent.com";
-    var KEY = "redblue_stage_session";
+    var KEY = "redblue_stage_" + GROUP;
     var googleAuthClient = null;
     var loggedEmail = "";
     var deadlineClosed = false;
@@ -230,6 +230,7 @@
       var form = document.getElementById("form");
       var checked = Array.from(form.querySelectorAll('input[name="performance"]:checked')).map(function(el) { return el.value; });
       var data = {
+        group: GROUP,
         email: loggedEmail,
         rowIndex: document.getElementById("rowIndex").value,
         leaderName: form.leaderName.value,
@@ -308,12 +309,14 @@
             return;
           }
           var local = readLocal();
-          if (local && local.email === email && (local.leaderName || local.members || local.performance)) {
+          var hasLocal = local && local.email === email && local.group === GROUP && (local.leaderName || local.members || local.performance);
+          if (hasLocal) {
             fillForm(local);
             status.innerText = "這部裝置有上次未完成或最新進度，可以繼續修改後提交。";
             return;
           }
           status.className = "status";
+          status.innerText = "";
         }).catch(function() {
           var local = readLocal();
           if (local && local.email === email) {
