@@ -186,12 +186,13 @@
       }).join("");
       document.getElementById("list").innerHTML = html || '<div class="meta">未有符合的名單</div>';
     }
-    function submitVote() {
+    function submitVote(tryNo) {
       if (!loggedEmail || voted || closed) return;
       if (!selected) { show("msg", "請選擇一個選項", true); return; }
+      tryNo = tryNo || 1;
       var btn = document.getElementById("submitBtn");
       btn.disabled = true;
-      btn.innerText = "提交中...";
+      btn.innerText = tryNo === 1 ? "提交中..." : "人多，再試第 " + tryNo + " 次...";
       show("msg", "", false);
       fetch(APPS_SCRIPT_URL + "?action=submitVote&email=" + encodeURIComponent(loggedEmail) + "&candidateId=" + encodeURIComponent(selected))
         .then(function(r) { return r.json(); })
@@ -206,7 +207,11 @@
           if (res && res.voted) {
             voted = true;
             btn.style.display = "none";
-            document.getElementById("statusBox").innerText = "你已經投過票：" + (res.candidateName || "");
+            document.getElementById("statusBox").innerText = "你已經投過票";
+            return;
+          }
+          if ((res && res.busy) && tryNo < 8) {
+            setTimeout(function() { submitVote(tryNo + 1); }, 1200);
             return;
           }
           btn.disabled = false;
@@ -214,6 +219,10 @@
           show("msg", (res && res.message) || "提交失敗，請再按一次", true);
         })
         .catch(function() {
+          if (tryNo < 8) {
+            setTimeout(function() { submitVote(tryNo + 1); }, 1200);
+            return;
+          }
           btn.disabled = false;
           btn.innerText = "提交投票";
           show("msg", "提交失敗，請再按一次", true);
