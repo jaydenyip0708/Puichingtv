@@ -106,9 +106,11 @@
       msg.innerText = text || "";
     }
     function esc(text) {
-      return String(text || "").replace(/[&<>"]/g, function(ch) {
-        return { "&": "&", "<": "<", ">": ">", '"': """ }[ch];
-      });
+      var amp = String.fromCharCode(38) + "amp;";
+      var lt = String.fromCharCode(38) + "lt;";
+      var gt = String.fromCharCode(38) + "gt;";
+      var quot = String.fromCharCode(38) + "quot;";
+      return String(text || "").split("&").join(amp).split("<").join(lt).split(">").join(gt).split(String.fromCharCode(34)).join(quot);
     }
     function doGoogleLogin() {
       show("loginMsg", "", false);
