@@ -206,7 +206,7 @@
         box.innerHTML = '<div class="panel-h">' + (expired ? "已結束" : "暫時關閉") + '</div><div class="panel-b"><p class="copy">' + (expired ? "報名已結束。" : "報名暫時關閉。") + '</p></div>';
         return;
       }
-      if (form) form.style.display = "";
+      if (form) form.style.display = "block";
     }
 
     function loadDeadline() {
@@ -309,14 +309,14 @@
             return;
           }
           var local = readLocal();
-          var hasLocal = local && local.email === email && local.group === GROUP && (local.leaderName || local.members || local.performance);
+          var hasLocal = local && local.email === email && (!local.group || local.group === GROUP) && (local.leaderName || local.members || local.performance);
           if (hasLocal) {
             fillForm(local);
             status.innerText = "這部裝置有上次未完成或最新進度，可以繼續修改後提交。";
             return;
           }
-          status.className = "status";
-          status.innerText = "";
+          status.className = "status show";
+          status.innerText = "未有之前的報名紀錄，可以填寫新報名。";
         }).catch(function() {
           var local = readLocal();
           if (local && local.email === email) {
