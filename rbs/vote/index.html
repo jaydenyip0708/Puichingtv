@@ -88,7 +88,8 @@
       </div>
     </section>
   </div>
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="https://accounts.google.com/gsi/client" async defer>    checkOpen();
+  </script>
   <script>
     var APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz7G8Ls7bGUIrZT0WJKjEaFC1OYZYaTVZ99wRH0v-eIiLrWzls_T8Rr5TH-zXGOGTS1/exec";
     var GOOGLE_CLIENT_ID = "842172643393-rgaomajla5lpv6013m2rrk3taurvc5c6.apps.googleusercontent.com";
@@ -113,7 +114,26 @@
       var quot = String.fromCharCode(38) + "quot;";
       return String(text || "").split("&").join(amp).split("<").join(lt).split(">").join(gt).split(String.fromCharCode(34)).join(quot);
     }
+    function checkOpen() {
+      var status = document.getElementById("statusBox");
+      status.className = "status show";
+      status.innerText = "正在檢查投票狀態...";
+      callApi("action=getCandidates").then(function(res) {
+        closed = !!(res && res.closed);
+        if (closed) {
+          document.getElementById("loginGate").style.display = "none";
+          document.getElementById("vote").style.display = "none";
+          status.innerText = "投票已關閉";
+          return;
+        }
+        status.className = "status";
+        status.innerText = "";
+      }).catch(function() {
+        status.innerText = "讀取失敗，請重新整理";
+      });
+    }
     function doGoogleLogin() {
+      if (closed) return;
       show("loginMsg", "", false);
       if (!window.google || !google.accounts || !google.accounts.oauth2) {
         show("loginMsg", "Google 服務尚未載入，請重新整理", true);
