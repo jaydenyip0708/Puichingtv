@@ -127,8 +127,8 @@
         }
         status.className = "status";
         status.innerText = "";
-      }).catch(function() {
-        status.innerText = "讀取失敗，請重新整理";
+      }).catch(function(err) {
+        status.innerText = "讀取失敗：" + (err && err.message ? err.message : "請重新整理");
       });
     }
     function doGoogleLogin() {
@@ -176,8 +176,18 @@
     }
     function callApi(params) {
       return new Promise(function(resolve, reject) {
-        var cb = "voteCb_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+        var cb = "voteCb" + Date.now() + Math.floor(Math.random() * 1000);
+        var done = false;
+        var timer = setTimeout(function() {
+          if (done) return;
+          done = true;
+          delete window[cb];
+          reject(new Error("逾時，沒有連到 Apps Script"));
+        }, 12000);
         window[cb] = function(data) {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
           delete window[cb];
           if (s.parentNode) s.parentNode.removeChild(s);
           resolve(data || {});
@@ -185,8 +195,11 @@
         var s = document.createElement("script");
         s.src = APPS_SCRIPT_URL + "?" + params + "&callback=" + cb;
         s.onerror = function() {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
           delete window[cb];
-          reject(new Error("load failed"));
+          reject(new Error("連線失敗"));
         };
         document.body.appendChild(s);
       });
@@ -214,8 +227,8 @@
         status.innerText = voted ? ("你已投票：" + (mine.candidateName || "")) : "請選擇一個選項。每人只能投一票。";
         document.getElementById("submitBtn").style.display = voted ? "none" : "";
         renderList();
-      }).catch(function() {
-        status.innerText = "讀取失敗，請重新整理";
+      }).catch(function(err) {
+        status.innerText = "讀取失敗：" + (err && err.message ? err.message : "請重新整理");
       });
     }
     function renderList() {
@@ -266,14 +279,14 @@
           btn.innerText = "提交投票";
           show("msg", (res && res.message) || "提交失敗，請再按一次", true);
         })
-        .catch(function() {
+        .catch(function(err) {
           if (tryNo < 8) {
             setTimeout(function() { submitVote(tryNo + 1); }, 1200);
             return;
           }
           btn.disabled = false;
           btn.innerText = "提交投票";
-          show("msg", "提交失敗，請再按一次", true);
+          show("msg", (err && err.message) || "提交失敗，請再按一次", true);
         });
     }
     checkOpen();
