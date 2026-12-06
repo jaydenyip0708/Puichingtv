@@ -206,7 +206,7 @@
         box.innerHTML = '<div class="panel-h">' + (expired ? "已結束" : "暫時關閉") + '</div><div class="panel-b"><p class="copy">' + (expired ? "報名已結束。" : "報名暫時關閉。") + '</p></div>';
         return;
       }
-      if (form) form.style.display = "block";
+      if (form) form.style.display = loggedEmail.endsWith("@g.puiching.edu.mo") ? "block" : "none";
     }
 
     function loadDeadline() {
@@ -409,6 +409,7 @@
         });
     });
 
+    document.getElementById("form").style.display = "none";
     loadDeadline();
     var saved = readLocal();
     if (saved && saved.email) {
