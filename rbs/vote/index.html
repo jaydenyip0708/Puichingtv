@@ -1,45 +1,59 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
   <link rel="shortcut icon" type="image/png" href="/favicon.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>第八屆紅藍舞台投票</title>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; }
-    body { margin: 0; background: #eef2f6; color: #10243f; font-family: "PingFang HK", "Noto Sans TC", "Microsoft JhengHei", Arial, sans-serif; }
-    .top { background: #10243f; color: #fff; padding: 28px 16px 22px; }
-    .top-inner { max-width: 760px; margin: 0 auto; }
-    .kicker { margin: 0 0 6px; letter-spacing: .08em; font-size: 13px; opacity: .8; }
-    h1 { margin: 0; font-size: 28px; }
-    .sub { margin: 8px 0 0; color: #d7e0ec; }
-    .wrap { max-width: 760px; margin: 0 auto; padding: 18px 16px 48px; }
-    .panel { background: #fff; border: 1px solid #d5dce6; border-radius: 6px; margin: 0 0 14px; }
-    .panel-h { padding: 12px 16px; border-bottom: 1px solid #e6ebf2; font-weight: 700; }
-    .panel-b { padding: 16px; }
-    button.login, button.vote, button.out {
-      border: 0; border-radius: 4px; padding: 11px 16px; font-size: 15px; font-weight: 700; cursor: pointer;
+    body { margin: 0; background: #fff; color: #10243f; font-family: "Noto Sans TC", "PingFang HK", "Microsoft JhengHei", Arial, sans-serif; font-size: 16px; line-height: 1.55; }
+    .wrap { max-width: 680px; margin: 0 auto 48px; padding: 0 12px; }
+    .top { position: relative; overflow: hidden; background: #10243f; }
+    .top::before {
+      content: "";
+      position: absolute;
+      inset: -12px;
+      background:
+        linear-gradient(rgba(255,255,255,.62), rgba(255,255,255,.62)),
+        url("https://raw.githubusercontent.com/jaydenyip0708/Puichingtv/main/rbs/poster916") center / cover no-repeat;
+      filter: blur(5px);
+      transform: scale(1.04);
     }
-    button.login { background: #fff; color: #10243f; border: 1px solid #d5dce6; }
-    button.vote { background: #10243f; color: #fff; }
-    button.vote:disabled { background: #9aa8ba; cursor: default; }
-    button.out { background: #fff; color: #10243f; border: 1px solid #d5dce6; }
+    @media (min-width: 900px) {
+      .top::before { background-image: linear-gradient(rgba(255,255,255,.62), rgba(255,255,255,.62)), url("https://raw.githubusercontent.com/jaydenyip0708/Puichingtv/main/rbs/poster169"); }
+    }
+    .top-inner { position: relative; z-index: 1; max-width: 680px; margin: 0 auto; padding: 28px 24px 22px; color: #10243f; }
+    .kicker { margin: 0 0 6px; font-size: 13px; font-weight: 500; }
+    h1 { font-size: 28px; line-height: 1.3; margin: 0; }
+    .sub { margin: 8px 0 0; font-size: 15px; }
+    .panel { background: #fff; border: 1px solid #e3e8ef; border-radius: 8px; margin: 14px 0; }
+    .panel-h { font-size: 15px; font-weight: 700; padding: 16px 22px 0; border-left: 4px solid #10243f; }
+    .panel-b { padding: 10px 22px 20px; }
+    #googleLogin { width: 100%; max-width: 360px; border: 1px solid #d5dce6; background: #fff; color: #3c4043; border-radius: 4px; padding: 11px 16px; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer; }
     .account { margin-top: 10px; font-size: 14px; }
     .msg { display: none; margin-top: 12px; padding: 12px; border-radius: 4px; background: #fff5f5; color: #b42318; border: 1px solid #fecaca; }
     .msg.show { display: block; }
-    .item { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 14px 0; border-bottom: 1px solid #e6ebf2; }
-    .item:last-child { border-bottom: 0; }
-    .name { font-size: 18px; font-weight: 700; }
-    .meta { color: #5b6b80; font-size: 13px; margin-top: 4px; }
-    .bar { height: 8px; background: #e6ebf2; border-radius: 99px; margin-top: 8px; overflow: hidden; }
-    .bar span { display: block; height: 8px; background: #10243f; width: 0; }
-    .count { text-align: right; min-width: 72px; font-weight: 700; }
-    .mine { color: #1565c0; font-size: 13px; margin-top: 4px; }
-    .empty { color: #5b6b80; }
+    .status { display: none; background: #fff; border: 1px solid #d5dce6; border-left: 4px solid #10243f; border-radius: 4px; padding: 12px 14px; margin: 14px 0; }
+    .status.show { display: block; }
+    #vote { display: none; }
+    input[type="search"] { width: 100%; border: 1px solid #d5dce6; border-radius: 4px; padding: 10px 12px; font-size: 16px; font-family: inherit; }
+    input[type="search"]:focus { outline: none; border-color: #10243f; }
+    .list { display: grid; gap: 8px; margin-top: 12px; }
+    .item { display: flex; gap: 10px; align-items: flex-start; border: 1px solid #e3e8ef; border-radius: 6px; padding: 12px; cursor: pointer; }
+    .item.selected { border-color: #10243f; background: #f4f7fb; }
+    .item input { margin-top: 4px; accent-color: #10243f; }
+    .item b { display: block; }
+    .meta { color: #5b6b80; font-size: 13px; }
+    #submitBtn { background: #10243f; color: #fff; border: 1px solid #10243f; border-radius: 4px; padding: 10px 22px; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 12px; }
+    button:disabled { opacity: .5; }
+    .foot { color: #5b6b80; font-size: 12px; margin: 12px 0 0; }
+    @media (max-width: 640px) { h1 { font-size: 22px; } }
   </style>
 </head>
 <body>
@@ -47,147 +61,164 @@
     <div class="top-inner">
       <p class="kicker">26/27 學年</p>
       <h1>第八屆紅藍舞台投票</h1>
-      <p class="sub">請先用 @g.puiching.edu.mo 登入。每人一票。</p>
+      <p class="sub">每人只能投一票</p>
     </div>
   </header>
   <div class="wrap">
     <section class="panel">
       <div class="panel-h">登入</div>
+      <div class="panel-b" id="loginGate">
+        <button type="button" id="googleLogin" onclick="doGoogleLogin()">
+          <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3.1l5.7-5.7C34.2 6.1 29.4 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.2-.1-2.3-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 16 19 12 24 12c3.1 0 5.8 1.2 8 3.1l5.7-5.7C34.2 6.1 29.4 4 24 4 16.3 4 9.6 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 10-2 13.6-5.2l-6.3-5.3C29.2 35.1 26.7 36 24 36c-5.3 0-9.7-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-1.1 3.2-3.5 5.7-6.6 7.1l6.3 5.3C37.4 38.3 44 34 44 24c0-1.2-.1-2.3-.4-3.5z"/></svg>
+          Log in with Google
+        </button>
+        <div class="account" id="loginEmail"></div>
+        <div class="msg" id="loginMsg"></div>
+        <p class="foot">請先用 @g.puiching.edu.mo 登入。每人只能投一票。</p>
+      </div>
+    </section>
+    <div class="status" id="statusBox"></div>
+    <section class="panel" id="vote">
+      <div class="panel-h">投票名單</div>
       <div class="panel-b">
-        <button class="login" id="loginBtn" type="button">用 Google 登入</button>
-        <button class="out" id="logoutBtn" type="button" style="display:none">登出</button>
-        <div class="account" id="account"></div>
+        <input type="search" id="search" placeholder="搜尋名稱或班別" oninput="renderList()">
+        <div class="list" id="list"></div>
+        <button type="button" id="submitBtn" onclick="submitVote()">提交投票</button>
         <div class="msg" id="msg"></div>
       </div>
     </section>
-    <section class="panel" id="votePanel" style="display:none">
-      <div class="panel-h">投票</div>
-      <div class="panel-b" id="list"><div class="empty">讀取中...</div></div>
-    </section>
   </div>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script>
+    var APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz7G8Ls7bGUIrZT0WJKjEaFC1OYZYaTVZ99wRH0v-eIiLrWzls_T8Rr5TH-zXGOGTS1/exec";
+    var GOOGLE_CLIENT_ID = "842172643393-rgaomajla5lpv6013m2rrk3taurvc5c6.apps.googleusercontent.com";
+    var loggedEmail = "";
+    var candidates = [];
+    var selected = "";
+    var voted = false;
+    var closed = false;
+    var googleAuthClient = null;
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-    import { getFirestore, collection, doc, getDoc, setDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyCg6_CyKb7ZDZi7tL3T-JDq33eZDb9aOXY",
-      authDomain: "puichingtv-vote.firebaseapp.com",
-      projectId: "puichingtv-vote",
-      storageBucket: "puichingtv-vote.firebasestorage.app",
-      messagingSenderId: "248204301302",
-      appId: "1:248204301302:web:c1a4463b43b0f8ca8dedd7",
-      measurementId: "G-W0VHENFRDG"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-    const provider = new GoogleAuthProvider();
-    provider.setCustomParameters({ prompt: "select_account", hd: "g.puiching.edu.mo" });
-
-    const loginBtn = document.getElementById("loginBtn");
-    const logoutBtn = document.getElementById("logoutBtn");
-    const account = document.getElementById("account");
-    const msg = document.getElementById("msg");
-    const votePanel = document.getElementById("votePanel");
-    const list = document.getElementById("list");
-
-    let user = null;
-    let myVote = "";
-    let candidates = [];
-    let counts = {};
-
-    function show(text) {
-      msg.className = text ? "msg show" : "msg";
+    function show(id, text, isError) {
+      var msg = document.getElementById(id);
+      if (!msg) return;
+      msg.className = "msg" + (text ? " show" : "");
       msg.innerText = text || "";
     }
-
-    function school(email) {
-      return String(email || "").toLowerCase().endsWith("@g.puiching.edu.mo");
-    }
-
-    function render() {
-      if (!candidates.length) {
-        list.innerHTML = '<div class="empty">未有投票項目。</div>';
-        return;
-      }
-      const total = Object.values(counts).reduce((a, b) => a + b, 0) || 1;
-      list.innerHTML = candidates.map((item) => {
-        const n = counts[item.id] || 0;
-        const pct = Math.round(n / total * 100);
-        const mine = myVote === item.id;
-        return '<div class="item"><div><div class="name">' + item.name + '</div>' +
-          (item.note ? '<div class="meta">' + item.note + '</div>' : '') +
-          '<div class="bar"><span style="width:' + pct + '%"></span></div>' +
-          (mine ? '<div class="mine">你已投這一項</div>' : '') +
-          '</div><div class="count">' + n + ' 票<br><button class="vote" data-id="' + item.id + '"' +
-          (myVote ? " disabled" : "") + '>' + (mine ? "已投" : "投票") + '</button></div></div>';
-      }).join("");
-      list.querySelectorAll("button.vote").forEach((btn) => {
-        btn.onclick = () => vote(btn.dataset.id);
+    function esc(text) {
+      return String(text || "").replace(/[&<>"]/g, function(ch) {
+        return { "&": "&", "<": "<", ">": ">", '"': """ }[ch];
       });
     }
-
-    async function vote(id) {
-      if (!user || myVote) return;
-      const email = user.email.toLowerCase();
-      try {
-        await setDoc(doc(db, "votes", email), {
-          email: email,
-          name: user.displayName || "",
-          candidateId: id,
-          at: serverTimestamp()
+    function doGoogleLogin() {
+      show("loginMsg", "", false);
+      if (!window.google || !google.accounts || !google.accounts.oauth2) {
+        show("loginMsg", "Google 服務尚未載入，請重新整理", true);
+        return;
+      }
+      if (!googleAuthClient) {
+        googleAuthClient = google.accounts.oauth2.initTokenClient({
+          client_id: GOOGLE_CLIENT_ID,
+          scope: "openid email profile",
+          callback: function(tokenResponse) {
+            if (!tokenResponse || tokenResponse.error || !tokenResponse.access_token) {
+              show("loginMsg", "登入已取消", true);
+              return;
+            }
+            fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
+              headers: { Authorization: "Bearer " + tokenResponse.access_token }
+            }).then(function(r) { return r.json(); }).then(function(info) {
+              var email = (info.email || "").trim().toLowerCase();
+              if (!email.endsWith("@g.puiching.edu.mo")) {
+                loggedEmail = "";
+                document.getElementById("vote").style.display = "none";
+                document.getElementById("loginEmail").innerText = email ? ("目前帳號：" + email) : "";
+                show("loginMsg", "沒有權限", true);
+                return;
+              }
+              loggedEmail = email;
+              document.getElementById("loginEmail").innerText = "已登入：" + email;
+              show("loginMsg", "", false);
+              document.getElementById("googleLogin").innerText = "切換 Google 帳號";
+              loadVote();
+            }).catch(function() {
+              show("loginMsg", "無法取得帳號資料", true);
+            });
+          }
         });
-      } catch (err) {
-        show("投票失敗，請再試。");
       }
+      googleAuthClient.requestAccessToken({ prompt: "select_account" });
     }
-
-    onSnapshot(collection(db, "candidates"), (snap) => {
-      candidates = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
-        .filter((item) => item.open !== false)
-        .sort((a, b) => (a.order || 0) - (b.order || 0));
-      render();
-    });
-
-    onSnapshot(collection(db, "votes"), (snap) => {
-      counts = {};
-      snap.forEach((d) => {
-        const id = d.data().candidateId;
-        counts[id] = (counts[id] || 0) + 1;
+    function loadVote() {
+      var status = document.getElementById("statusBox");
+      status.className = "status show";
+      status.innerText = "正在讀取投票名單...";
+      Promise.all([
+        fetch(APPS_SCRIPT_URL + "?action=getCandidates").then(function(r) { return r.json(); }),
+        fetch(APPS_SCRIPT_URL + "?action=getMyVote&email=" + encodeURIComponent(loggedEmail)).then(function(r) { return r.json(); })
+      ]).then(function(res) {
+        var list = res[0] || {};
+        var mine = res[1] || {};
+        candidates = list.candidates || [];
+        closed = !!(list.closed || mine.closed);
+        voted = !!(mine.voted);
+        selected = mine.candidateId || "";
+        if (closed) {
+          document.getElementById("vote").style.display = "none";
+          status.innerText = "投票已關閉";
+          return;
+        }
+        document.getElementById("vote").style.display = "block";
+        status.innerText = voted ? ("你已投票：" + (mine.candidateName || "")) : "請選擇一個選項。每人只能投一票。";
+        document.getElementById("submitBtn").style.display = voted ? "none" : "";
+        renderList();
+      }).catch(function() {
+        status.innerText = "讀取失敗，請重新整理";
       });
-      render();
-    });
-
-    onAuthStateChanged(auth, async (next) => {
-      user = next;
-      show("");
-      if (!user) {
-        loginBtn.style.display = "";
-        logoutBtn.style.display = "none";
-        account.innerText = "";
-        votePanel.style.display = "none";
-        myVote = "";
-        return;
-      }
-      if (!school(user.email)) {
-        await signOut(auth);
-        show("沒有權限。請使用 @g.puiching.edu.mo 登入。");
-        return;
-      }
-      loginBtn.style.display = "none";
-      logoutBtn.style.display = "";
-      account.innerText = "已登入：" + (user.displayName || user.email);
-      votePanel.style.display = "";
-      const mine = await getDoc(doc(db, "votes", user.email.toLowerCase()));
-      myVote = mine.exists() ? mine.data().candidateId : "";
-      render();
-    });
-
-    loginBtn.onclick = () => signInWithPopup(auth, provider).catch(() => show("登入已取消"));
-    logoutBtn.onclick = () => signOut(auth);
+    }
+    function renderList() {
+      var q = document.getElementById("search").value.trim().toLowerCase();
+      var html = candidates.filter(function(item) {
+        return !q || (item.name + " " + item.klass + " " + item.note).toLowerCase().indexOf(q) !== -1;
+      }).map(function(item) {
+        var cls = "item" + (selected === item.id ? " selected" : "");
+        return '<label class="' + cls + '"><input type="radio" name="candidate" value="' + esc(item.id) + '"' + (selected === item.id ? " checked" : "") + (voted ? " disabled" : "") + ' onchange="selected=this.value; renderList()"><div><b>' + esc(item.name) + '</b><div class="meta">' + esc(item.klass) + (item.note ? " · " + esc(item.note) : "") + '</div></div></label>';
+      }).join("");
+      document.getElementById("list").innerHTML = html || '<div class="meta">未有符合的名單</div>';
+    }
+    function submitVote() {
+      if (!loggedEmail || voted || closed) return;
+      if (!selected) { show("msg", "請選擇一個選項", true); return; }
+      var btn = document.getElementById("submitBtn");
+      btn.disabled = true;
+      btn.innerText = "提交中...";
+      show("msg", "", false);
+      fetch(APPS_SCRIPT_URL + "?action=submitVote&email=" + encodeURIComponent(loggedEmail) + "&candidateId=" + encodeURIComponent(selected))
+        .then(function(r) { return r.json(); })
+        .then(function(res) {
+          if (res && res.success) {
+            voted = true;
+            btn.style.display = "none";
+            document.getElementById("statusBox").innerText = "投票成功：" + (res.candidateName || "");
+            renderList();
+            return;
+          }
+          if (res && res.voted) {
+            voted = true;
+            btn.style.display = "none";
+            document.getElementById("statusBox").innerText = "你已經投過票：" + (res.candidateName || "");
+            return;
+          }
+          btn.disabled = false;
+          btn.innerText = "提交投票";
+          show("msg", (res && res.message) || "提交失敗，請再按一次", true);
+        })
+        .catch(function() {
+          btn.disabled = false;
+          btn.innerText = "提交投票";
+          show("msg", "提交失敗，請再按一次", true);
+        });
+    }
   </script>
 </body>
 </html>
