@@ -239,11 +239,18 @@
       callApi("action=submitVote&email=" + encodeURIComponent(loggedEmail) + "&name=" + encodeURIComponent(loggedName) + "&candidateId=" + encodeURIComponent(selected))
         .then(function(res) {
           if (res && res.success) {
-            voted = true;
-            btn.style.display = "none";
-            document.getElementById("statusBox").innerText = "投票成功：" + (res.candidateName || "");
-            renderList();
-            return;
+            return callApi("action=getMyVote&email=" + encodeURIComponent(loggedEmail)).then(function(check) {
+              if (check && check.voted) {
+                voted = true;
+                btn.style.display = "none";
+                document.getElementById("statusBox").innerText = "已寫入 Sheet：" + (check.candidateName || res.candidateName || "");
+                renderList();
+              } else {
+                btn.disabled = false;
+                btn.innerText = "提交投票";
+                show("msg", "伺服器說成功，但 Sheet 讀不到。請重新整理 Sheet 的「投票紀錄」。", true);
+              }
+            });
           }
           if (res && res.voted) {
             voted = true;
