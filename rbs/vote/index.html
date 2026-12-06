@@ -93,6 +93,7 @@
     var APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz7G8Ls7bGUIrZT0WJKjEaFC1OYZYaTVZ99wRH0v-eIiLrWzls_T8Rr5TH-zXGOGTS1/exec";
     var GOOGLE_CLIENT_ID = "842172643393-rgaomajla5lpv6013m2rrk3taurvc5c6.apps.googleusercontent.com";
     var loggedEmail = "";
+    var loggedName = "";
     var candidates = [];
     var selected = "";
     var voted = false;
@@ -131,15 +132,18 @@
               headers: { Authorization: "Bearer " + tokenResponse.access_token }
             }).then(function(r) { return r.json(); }).then(function(info) {
               var email = (info.email || "").trim().toLowerCase();
+              var name = (info.name || "").trim();
               if (!email.endsWith("@g.puiching.edu.mo")) {
                 loggedEmail = "";
+                loggedName = "";
                 document.getElementById("vote").style.display = "none";
                 document.getElementById("loginEmail").innerText = email ? ("目前帳號：" + email) : "";
                 show("loginMsg", "沒有權限", true);
                 return;
               }
               loggedEmail = email;
-              document.getElementById("loginEmail").innerText = "已登入：" + email;
+              loggedName = name;
+              document.getElementById("loginEmail").innerText = "已登入：" + (name ? name + "（" + email + "）" : email);
               show("loginMsg", "", false);
               document.getElementById("googleLogin").innerText = "切換 Google 帳號";
               loadVote();
@@ -151,13 +155,30 @@
       }
       googleAuthClient.requestAccessToken({ prompt: "select_account" });
     }
+    function callApi(params) {
+      return new Promise(function(resolve, reject) {
+        var cb = "voteCb_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+        window[cb] = function(data) {
+          delete window[cb];
+          if (s.parentNode) s.parentNode.removeChild(s);
+          resolve(data || {});
+        };
+        var s = document.createElement("script");
+        s.src = APPS_SCRIPT_URL + "?" + params + "&callback=" + cb;
+        s.onerror = function() {
+          delete window[cb];
+          reject(new Error("load failed"));
+        };
+        document.body.appendChild(s);
+      });
+    }
     function loadVote() {
       var status = document.getElementById("statusBox");
       status.className = "status show";
       status.innerText = "正在讀取投票名單...";
       Promise.all([
-        fetch(APPS_SCRIPT_URL + "?action=getCandidates").then(function(r) { return r.json(); }),
-        fetch(APPS_SCRIPT_URL + "?action=getMyVote&email=" + encodeURIComponent(loggedEmail)).then(function(r) { return r.json(); })
+        callApi("action=getCandidates"),
+        callApi("action=getMyVote&email=" + encodeURIComponent(loggedEmail))
       ]).then(function(res) {
         var list = res[0] || {};
         var mine = res[1] || {};
@@ -196,8 +217,7 @@
       btn.disabled = true;
       btn.innerText = tryNo === 1 ? "提交中..." : "人多，再試第 " + tryNo + " 次...";
       show("msg", "", false);
-      fetch(APPS_SCRIPT_URL + "?action=submitVote&email=" + encodeURIComponent(loggedEmail) + "&candidateId=" + encodeURIComponent(selected))
-        .then(function(r) { return r.json(); })
+      callApi("action=submitVote&email=" + encodeURIComponent(loggedEmail) + "&name=" + encodeURIComponent(loggedName) + "&candidateId=" + encodeURIComponent(selected))
         .then(function(res) {
           if (res && res.success) {
             voted = true;
