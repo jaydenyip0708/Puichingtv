@@ -72,6 +72,7 @@
     </div>
   </header>
   <div class="wrap">
+    <div class="status" id="closedBox" style="display:none">投票已關閉</div>
     <div class="loader show" id="loader"><div class="spin"></div></div>
     <section class="panel" id="loginPanel" style="display:none">
       <div class="panel-h">登入</div>
@@ -126,23 +127,23 @@
     }
     function checkOpen() {
       var status = document.getElementById("statusBox");
-      status.className = "status";
-      status.innerText = "";
-      setLoading(true);
+      var closedBox = document.getElementById("closedBox");
+      closedBox.style.display = "none";
       document.getElementById("loginPanel").style.display = "none";
       document.getElementById("vote").style.display = "none";
-      callApi("action=getCandidates").then(function(res) {
+      setLoading(true);
+      callApi("action=getStatus").then(function(res) {
         closed = !!(res && res.closed);
         if (closed) {
           setLoading(false);
-          document.getElementById("loginPanel").style.display = "none";
-          document.getElementById("vote").style.display = "none";
-          document.querySelector(".wrap").innerHTML = '<div class="status show">投票已關閉</div>';
+          closedBox.style.display = "";
           return;
         }
-        candidates = res.candidates || [];
-        setLoading(false);
-        document.getElementById("loginPanel").style.display = "";
+        return callApi("action=getCandidates").then(function(list) {
+          candidates = (list && list.candidates) || [];
+          setLoading(false);
+          document.getElementById("loginPanel").style.display = "";
+        });
       }).catch(function(err) {
         setLoading(false);
         status.className = "status show";
