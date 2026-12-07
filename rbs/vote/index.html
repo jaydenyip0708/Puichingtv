@@ -39,7 +39,7 @@
     .account { margin-top: 10px; font-size: 14px; }
     .msg { display: none; margin-top: 12px; padding: 12px; border-radius: 4px; background: #fff5f5; color: #b42318; border: 1px solid #fecaca; }
     .msg.show { display: block; }
-    .status { display: none; background: #fff; border: 1px solid #d5dce6; border-left: 4px solid #10243f; border-radius: 4px; padding: 12px 14px; margin: 14px 0; }
+    .status { display: none; background: #fff; border: 1px solid #d5dce6; border-left: 4px solid #10243f; border-radius: 4px; padding: 16px 18px; margin: 14px 0; font-size: 18px; font-weight: 700; }
     .status.show { display: block; }
     #vote { display: none; }
     input[type="search"] { width: 100%; border: 1px solid #d5dce6; border-radius: 4px; padding: 10px 12px; font-size: 16px; font-family: inherit; }
@@ -132,6 +132,8 @@
         closed = !!(res && res.closed);
         if (closed) {
           setLoading(false);
+          document.getElementById("loginPanel").style.display = "none";
+          document.getElementById("vote").style.display = "none";
           status.className = "status show";
           status.innerText = "投票已關閉";
           return;
