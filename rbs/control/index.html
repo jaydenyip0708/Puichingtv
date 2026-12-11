@@ -103,7 +103,7 @@
       document.getElementById("backBtn").style.display = "none";
       document.getElementById("title").innerText = "紅藍舞台 Control";
       document.getElementById("app").innerHTML =
-        '<div class="card"><b>第八屆紅藍舞台</b><div class="meta">分為每一組。同一時間只用一組，Timecode 由 00:00 開始。</div></div>' +
+        '<div class="card"><b>第八屆紅藍舞台</b><div class="meta">全球只允許一部裝置控制 Timecode。每組有自己的時間。Timecode 切換組別時，燈光、Spotlight、Sound 會立即跟隨。</div></div>' +
         '<div class="roles">' +
         '<button class="role" onclick="choose(\'timecode\')"><b>Timecode</b><span class="meta">切換目前組別，時間由 00:00 開始</span></button>' +
         '<button class="role" onclick="choose(\'light\')"><b>燈光</b><span class="meta">看到同一個時間</span></button>' +
@@ -135,7 +135,7 @@
     function renderDenied() {
       document.getElementById("backBtn").style.display = "";
       document.getElementById("title").innerText = "紅藍舞台 Control";
-      document.getElementById("app").innerHTML = '<div class="card"><b>已有人在控制</b><div class="meta">Timecode 同時只允許一部裝置。請等對方離開，或 20 秒後再試。</div></div>';
+      document.getElementById("app").innerHTML = '<div class="card"><b>已有人在控制</b><div class="meta">世界上已有一部裝置在控制 Timecode。請等對方離開，或 20 秒後再試。</div></div>';
     }
     function cueRows(item) {
       var cues = (item && item.cues) || [];
@@ -179,11 +179,14 @@
     }
     function apply(data) {
       if (!data || !data.success) return;
+      if (role === "timecode" && data.denied) return renderDenied();
       items = data.items || [];
-      index = Number(data.index || 0);
+      var nextIndex = Number(data.index || 0);
+      var switched = role && nextIndex !== lastIndex && lastIndex !== -1;
+      index = nextIndex;
       if (data.clock) clock = data.clock;
       if (data.serverNow) serverSkew = Number(data.serverNow) - Date.now();
-      if (role && role !== "timecode" && index !== lastIndex && lastIndex !== -1) beep();
+      if (switched && role !== "timecode") beep();
       lastIndex = index;
       if (role) render();
     }
@@ -208,7 +211,7 @@
       if (el) el.innerText = fmt(elapsed());
       if (role === "timecode") call("claim", "&token=" + encodeURIComponent(deviceToken));
       else if (role) call("get");
-    }, 1000);
+    }, 500);
   </script>
 </body>
 </html>
