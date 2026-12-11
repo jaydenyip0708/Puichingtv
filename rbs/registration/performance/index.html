@@ -104,7 +104,7 @@
           歡迎校友、032、188 報名，個人或組隊都可以。
         </p>
         <p class="rule">每人最多只能參加兩組（不限個人或團隊）。</p>
-        <p class="foot">請先用 @g.puiching.edu.mo 登入。本表會收集作答者的電子郵件地址。</p>
+        <p class="foot">請先用 Google 帳號登入。本表會收集作答者的電子郵件地址。</p>
       </div>
     </section>
 
@@ -210,7 +210,7 @@
         box.innerHTML = '<div class="panel-h">' + (expired ? "已結束" : "暫時關閉") + '</div><div class="panel-b"><p class="copy">' + (expired ? "報名已結束。" : "報名暫時關閉。") + '</p></div>';
         return;
       }
-      if (form) form.style.display = loggedEmail.endsWith("@g.puiching.edu.mo") ? "block" : "none";
+      if (form) form.style.display = loggedEmail ? "block" : "none";
     }
 
     function loadDeadline() {
@@ -272,12 +272,11 @@
               headers: { Authorization: "Bearer " + tokenResponse.access_token }
             }).then(function(r) { return r.json(); }).then(function(info) {
               var email = (info.email || "").trim().toLowerCase();
-              if (!email.endsWith("@g.puiching.edu.mo")) {
+              if (!email) {
                 loggedEmail = "";
                 document.getElementById("email").value = "";
                 document.getElementById("form").style.display = "none";
-                document.getElementById("loginEmail").innerText = email ? ("目前帳號：" + email) : "";
-                show("loginMsg", "沒有權限", true);
+                show("loginMsg", "無法取得電郵", true);
                 return;
               }
               loggedEmail = email;
@@ -375,9 +374,9 @@
       var performance = checked.map(function(item) { return item === "其他" ? "其他：" + other : item; }).join("、");
       if (deadlineClosed) { show("msg", "報名已關閉", true); return; }
       var email = (loggedEmail || "").toLowerCase();
-      if (!email.endsWith("@g.puiching.edu.mo")) {
+      if (!email) {
         document.getElementById("form").style.display = "none";
-        show("loginMsg", "沒有權限", true);
+        show("loginMsg", "請先登入", true);
         return;
       }
       var data = {
