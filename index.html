@@ -1216,12 +1216,13 @@
 
           <div class="mb-3">
             <label class="form-label mb-1">當前進度選項 </label>
-            <select id="modalStatus" class="form-select form-select-sm" style="border-radius: 8px; min-height: 40px;">
+            <select id="modalStatus" class="form-select form-select-sm" style="border-radius: 8px; min-height: 40px;" onchange="clearDateIfUnpublished(this.value)">
               <option value="待剪接">待剪接</option>
               <option value="剪接中">剪接中</option>
               <option value="審核修片中">審核修片中</option>
               <option value="待發佈">待發佈</option>
               <option value="已上架">已上架</option>
+              <option value="不發佈">不發佈</option>
             </select>
           </div>
           <div class="mb-3">
@@ -1314,10 +1315,10 @@
             <div class="col-md-6"><label class="form-label mb-1">Drive 連結 </label><input id="adminDrive" class="form-control form-control-sm"></div>
             <div class="col-md-6"><label class="form-label mb-1">負責人 </label><select id="adminLeader" class="form-select form-select-sm"></select></div>
             <div class="col-md-6"><label class="form-label mb-1">剪接師 </label><select id="adminEditor" class="form-select form-select-sm"></select></div>
-            <div class="col-md-4"><label class="form-label mb-1">IG 進度 </label><select id="adminNormalStatus" class="form-select form-select-sm"><option>待剪接</option><option>剪接中</option><option>審核修片中</option><option>待發佈</option><option>待上架</option><option>已上架</option></select></div>
+            <div class="col-md-4"><label class="form-label mb-1">IG 進度 </label><select id="adminNormalStatus" class="form-select form-select-sm" onchange="if(this.value==='不發佈') document.getElementById('adminNormalDate').value=''"><option>待剪接</option><option>剪接中</option><option>審核修片中</option><option>待發佈</option><option>待上架</option><option>已上架</option><option>不發佈</option></select></div>
             <div class="col-md-4"><label class="form-label mb-1">IG 上架日 </label><input type="date" id="adminNormalDate" class="form-control form-control-sm"></div>
             <div class="col-md-4"><label class="form-label mb-1">需要  TDM</label><select id="adminNeedTdm" class="form-select form-select-sm"><option value="是">是</option><option value="否">否</option></select></div>
-            <div class="col-md-6"><label class="form-label mb-1">TDM 進度 </label><select id="adminTdmStatus" class="form-select form-select-sm"><option>待剪接</option><option>剪接中</option><option>審核修片中</option><option>待發佈</option><option>待上架</option><option>已上架</option><option>不需要</option></select></div>
+            <div class="col-md-6"><label class="form-label mb-1">TDM 進度 </label><select id="adminTdmStatus" class="form-select form-select-sm" onchange="if(this.value==='不發佈') document.getElementById('adminTdmDate').value=''"><option>待剪接</option><option>剪接中</option><option>審核修片中</option><option>待發佈</option><option>待上架</option><option>已上架</option><option>不發佈</option><option>不需要</option></select></div>
             <div class="col-md-6"><label class="form-label mb-1">TDM 交片日 </label><input type="date" id="adminTdmDate" class="form-control form-control-sm"></div>
             <div class="col-12"><label class="form-label mb-1">文案 </label><textarea id="adminNotes" class="form-control form-control-sm" rows="2"></textarea></div>
           </div>
@@ -1388,7 +1389,8 @@
       '審核修片中': { class: 'status-review' },
       '待發佈':     { class: 'status-publish' },
       '已上架':     { class: 'status-done' },
-      '待上架':     { class: 'status-publish' }
+      '待上架':     { class: 'status-publish' },
+      '不發佈':     { class: 'status-todo' }
     };
 
     const statusShortMap = {
@@ -1397,7 +1399,8 @@
       '審核修片中': '審',
       '待發佈':     '發',
       '已上架':     '完',
-      '待上架':     '架'
+      '待上架':     '架',
+      '不發佈':     '不'
     };
 
     function getCategoryColor(category) {
@@ -2270,10 +2273,10 @@
         editor: document.getElementById("adminEditor").value,
         driveUrl: document.getElementById("adminDrive").value,
         normalStatus: document.getElementById("adminNormalStatus").value,
-        normalTargetDate: document.getElementById("adminNormalDate").value,
+        normalTargetDate: document.getElementById("adminNormalStatus").value === "不發佈" ? "" : document.getElementById("adminNormalDate").value,
         needTdm: document.getElementById("adminNeedTdm").value,
         tdmStatus: document.getElementById("adminTdmStatus").value,
-        tdmTargetDate: document.getElementById("adminTdmDate").value,
+        tdmTargetDate: document.getElementById("adminTdmStatus").value === "不發佈" ? "" : document.getElementById("adminTdmDate").value,
         notes: document.getElementById("adminNotes").value
       };
       callAppsScript("adminUpdateProject", payload).then(function(res) {
@@ -2927,14 +2930,20 @@
       updateModal.show();
     }
 
+    function clearDateIfUnpublished(status) {
+      if (status !== "不發佈") return;
+      var versionType = document.getElementById("modalVersionType").value;
+      if (versionType === "tdm") document.getElementById("modalTdmDate").value = "";
+      else document.getElementById("modalNormalDate").value = "";
+    }
     function saveProgress() {
       const rowIndex = document.getElementById('modalRowIndex').value;
       const versionType = document.getElementById('modalVersionType').value;
       const leader = document.getElementById('modalLeader').value;
       const editor = document.getElementById('modalEditor').value;
 
-      const normalTargetDate = (versionType === 'normal') ? document.getElementById('modalNormalDate').value : null;
-      const tdmTargetDate = (versionType === 'tdm') ? document.getElementById('modalTdmDate').value : null;
+      const normalTargetDate = status === "不發佈" ? "" : ((versionType === 'normal') ? document.getElementById('modalNormalDate').value : null);
+      const tdmTargetDate = status === "不發佈" ? "" : ((versionType === 'tdm') ? document.getElementById('modalTdmDate').value : null);
 
       const status = document.getElementById('modalStatus').value;
       const notes = document.getElementById('modalNotes').value;
