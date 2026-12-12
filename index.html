@@ -1228,6 +1228,10 @@
             <label class="form-label mb-1">文案 </label>
             <textarea id="modalNotes" class="form-control form-control-sm" rows="3" placeholder="註記最新進度 ..." style="border-radius: 8px;"></textarea>
           </div>
+          <div class="mb-2">
+            <label class="form-label mb-1">Google Drive 連結</label>
+            <input type="url" id="modalDriveUrl" class="form-control form-control-sm" placeholder="https://drive.google.com/..." style="border-radius: 8px; min-height: 38px;">
+          </div>
           <div id="modalDriveLink"></div>
         </div>
         <div class="modal-footer border-0 pt-0">
@@ -2912,6 +2916,7 @@
 
       document.getElementById('modalStatus').value = versionType === 'tdm' ? item.tdmStatus : item.normalStatus;
       document.getElementById('modalNotes').value = item.notes || '';
+      document.getElementById('modalDriveUrl').value = item.driveUrl || '';
       
       let modalDriveBtn = (item.driveUrl && item.driveUrl.trim() !== '' && item.driveUrl !== '#')
         ? `<a href="${item.driveUrl}" target="_blank" class="btn btn-sm btn-outline-primary w-100 py-2" style="border-radius: 8px;">開啟  Google Drive 雲端 </a>`
@@ -2933,6 +2938,7 @@
 
       const status = document.getElementById('modalStatus').value;
       const notes = document.getElementById('modalNotes').value;
+      const driveUrl = document.getElementById('modalDriveUrl').value.trim();
 
       const btn = document.getElementById('saveProgressBtn');
       btn.disabled = true;
@@ -2946,7 +2952,8 @@
         leader: leader,
         editor: editor,
         normalTargetDate: normalTargetDate,
-        tdmTargetDate: tdmTargetDate
+        tdmTargetDate: tdmTargetDate,
+        driveUrl: driveUrl
       }).then(function(res) {
         btn.disabled = false;
         btn.innerText = '儲存變更';
