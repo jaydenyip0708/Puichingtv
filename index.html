@@ -1070,8 +1070,8 @@
               </div>
               
               <div class="mb-2">
-                <label class="form-label mb-1">IG 版預計上架日 </label>
-                <input type="date" name="targetDate" class="form-control form-control-sm" required style="border-radius: 8px; min-height: 38px;">
+                <label class="form-label mb-1">IG 版預計上架日（留空即不發佈）</label>
+                <input type="date" name="targetDate" class="form-control form-control-sm" style="border-radius: 8px; min-height: 38px;">
               </div>
 
               <div class="p-2 my-2 border rounded bg-light">
@@ -1206,7 +1206,7 @@
           </div>
 
           <div class="mb-2" id="modalNormalDateGroup">
-            <label class="form-label mb-1">IG 版預計上架日 </label>
+            <label class="form-label mb-1">IG 版預計上架日（留空即不發佈）</label>
             <input type="date" id="modalNormalDate" class="form-control form-control-sm" style="border-radius: 8px; min-height: 38px;">
           </div>
           <div class="mb-2" id="modalTdmDateGroup" style="display: none;">
@@ -2941,12 +2941,11 @@
       const versionType = document.getElementById('modalVersionType').value;
       const leader = document.getElementById('modalLeader').value;
       const editor = document.getElementById('modalEditor').value;
+      const status = document.getElementById('modalStatus').value;
+      const notes = document.getElementById('modalNotes').value;
 
       const normalTargetDate = status === "不發佈" ? "" : ((versionType === 'normal') ? document.getElementById('modalNormalDate').value : null);
       const tdmTargetDate = status === "不發佈" ? "" : ((versionType === 'tdm') ? document.getElementById('modalTdmDate').value : null);
-
-      const status = document.getElementById('modalStatus').value;
-      const notes = document.getElementById('modalNotes').value;
       const driveUrl = document.getElementById('modalDriveUrl').value.trim();
 
       const btn = document.getElementById('saveProgressBtn');
