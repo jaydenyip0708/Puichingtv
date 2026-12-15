@@ -132,6 +132,7 @@
     .status-review { background-color: #f3e8ff; color: #6b21a8; }
     .status-publish { background-color: #ffedd5; color: #9a3412; }
     .status-done { background-color: #dcfce7; color: #166534; }
+    .status-skip { background-color: #e5e7eb; color: #6b7280; }
 
     .version-tag {
       font-size: 0.68rem;
@@ -1390,7 +1391,7 @@
       '待發佈':     { class: 'status-publish' },
       '已上架':     { class: 'status-done' },
       '待上架':     { class: 'status-publish' },
-      '不發佈':     { class: 'status-todo' }
+      '不發佈':     { class: 'status-skip' }
     };
 
     const statusShortMap = {
