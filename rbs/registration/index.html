@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="shortcut icon" type="image/png" href="/favicon.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/rbs/auth.js"></script>
+  <title>紅藍舞台報名後台</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f6f8fb; color: #10243f; font-family: "Noto Sans TC", "PingFang HK", "Microsoft JhengHei", Arial, sans-serif; }
+    .top { background: #10243f; color: #fff; }
+    .top-inner { max-width: 980px; margin: 0 auto; padding: 22px 18px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    h1 { margin: 0; font-size: 22px; }
+    a.back { color: #fff; text-decoration: none; font-size: 14px; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 18px 16px 48px; }
+    .groups { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 720px) { .groups { grid-template-columns: 1fr; } }
+    .card { background: #fff; border: 1px solid #e3e8ef; border-radius: 10px; padding: 16px; }
+    .card h2 { margin: 0 0 8px; font-size: 18px; }
+    .meta { color: #5b6b80; font-size: 14px; margin: 4px 0; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    button, input { font-family: inherit; }
+    button { background: #10243f; color: #fff; border: 0; border-radius: 6px; padding: 9px 12px; font-weight: 700; cursor: pointer; }
+    button.ghost { background: #fff; color: #10243f; border: 1px solid #d5dce6; }
+    input { border: 1px solid #d5dce6; border-radius: 6px; padding: 9px 10px; }
+    .badge { display: inline-block; border-radius: 99px; padding: 2px 8px; font-size: 12px; font-weight: 700; }
+    .open { background: #dcfce7; color: #166534; }
+    .closed { background: #e5e7eb; color: #6b7280; }
+    table { width: 100%; border-collapse: collapse; margin-top: 16px; background: #fff; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #eef1f5; font-size: 14px; vertical-align: top; }
+    th { color: #5b6b80; font-weight: 600; }
+    .tabs { display: flex; gap: 8px; margin-top: 16px; }
+    .tabs button.on { background: #10243f; }
+    .tabs button { background: #fff; color: #10243f; border: 1px solid #d5dce6; }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <h1>報名後台</h1>
+      <a class="back" href="/rbs/">返回紅藍舞台</a>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="groups" id="overview">載入中...</div>
+    <div class="tabs">
+      <button id="tab-competition" class="on" onclick="showGroup('competition')">競賽組</button>
+      <button id="tab-performance" onclick="showGroup('performance')">表演組</button>
+    </div>
+    <div id="list"></div>
+  </main>
+  <script>
+    var API = "https://script.google.com/macros/s/AKfycbwCcwpUt1j_JTa6aXTRiQ2dL4UCtCT5RzvRpE7buBozuxHC2Q3sB8bhzc8HkIT22yUl/exec";
+    var group = "competition";
+    function esc(text) {
+      return String(text || "").replace(/[&<>"]/g, function(ch) {
+        if (ch === "&") return "&";
+        if (ch === "<") return "<";
+        if (ch === ">") return ">";
+        return """;
+      });
+    }
+    function call(params) {
+      return new Promise(function(resolve, reject) {
+        var cb = "cb" + Date.now() + Math.floor(Math.random() * 1000);
+        var timer = setTimeout(function() { reject(new Error("逾時")); }, 15000);
+        window[cb] = function(data) {
+          clearTimeout(timer);
+          delete window[cb];
+          resolve(data || {});
+        };
+        var s = document.createElement("script");
+        s.src = API + "?" + params + "&callback=" + cb;
+        s.onerror = function() { clearTimeout(timer); reject(new Error("連線失敗")); };
+        document.body.appendChild(s);
+      });
+    }
+    function groupCard(key, title, info) {
+      var closed = !!(info && info.closed);
+      return '<section class="card"><h2>' + title + ' <span class="badge ' + (closed ? "closed" : "open") + '">' + (closed ? "已關閉" : "開啟中") + '</span></h2>' +
+        '<div class="meta">截止日期：' + esc((info && info.deadline) || "未設定") + '</div>' +
+        '<div class="meta">已報名：' + ((info && info.count) || 0) + ' 組</div>' +
+        '<div class="row">' +
+        '<button onclick="toggleStatus(\'' + key + '\',' + (closed ? 0 : 1) + ')">' + (closed ? "開啟報名" : "關閉報名") + '</button>' +
+        '<input id="date-' + key + '" type="date" value="' + toInput(info && info.deadline) + '">' +
+        '<button class="ghost" onclick="saveDate(\'' + key + '\')">儲存截止日期</button>' +
+        '</div></section>';
+    }
+    function toInput(text) {
+      var m = String(text || "").match(/(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})/);
+      if (!m) return "";
+      return m[1] + "-" + ("0" + m[2]).slice(-2) + "-" + ("0" + m[3]).slice(-2);
+    }
+    function loadOverview() {
+      call("action=getAdminOverview").then(function(res) {
+        document.getElementById("overview").innerHTML =
+          groupCard("competition", "競賽組", res.competition) +
+          groupCard("performance", "表演組", res.performance);
+      }).catch(function() {
+        document.getElementById("overview").innerText = "讀取失敗";
+      });
+    }
+    function showGroup(next) {
+      group = next;
+      document.getElementById("tab-competition").className = next === "competition" ? "on" : "";
+      document.getElementById("tab-performance").className = next === "performance" ? "on" : "";
+      document.getElementById("list").innerHTML = "載入中...";
+      call("action=listRegistrations&group=" + next).then(function(res) {
+        var items = (res && res.items) || [];
+        if (!items.length) {
+          document.getElementById("list").innerHTML = '<div class="card" style="margin-top:12px">未有報名</div>';
+          return;
+        }
+        var rows = items.map(function(item) {
+          return "<tr><td>" + esc(item.time) + "</td><td>" + esc(item.leaderName) + "<div class='meta'>" + esc(item.leaderClass) + "</div></td><td>" + esc(item.performance) + "</td><td>" + esc(item.members) + "</td><td>" + esc(item.email) + "</td></tr>";
+        }).join("");
+        document.getElementById("list").innerHTML = "<table><thead><tr><th>時間</th><th>組長</th><th>表演內容</th><th>組員</th><th>電郵</th></tr></thead><tbody>" + rows + "</tbody></table>";
+      });
+    }
+    function toggleStatus(key, status) {
+      call("action=setStatus&group=" + key + "&status=" + status).then(function() { loadOverview(); showGroup(group); });
+    }
+    function saveDate(key) {
+      var date = document.getElementById("date-" + key).value;
+      call("action=setDeadline&group=" + key + "&date=" + encodeURIComponent(date)).then(function() { loadOverview(); });
+    }
+    loadOverview();
+    showGroup("competition");
+  </script>
+</body>
+</html>
