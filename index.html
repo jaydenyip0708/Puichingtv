@@ -1083,7 +1083,7 @@
               </div>
               <div class="mb-2" id="coverUrlGroup">
                 <label class="form-label mb-1">封面連結</label>
-                <input type="text" name="coverUrl" id="coverUrlInput" class="form-control form-control-sm" placeholder="https://..." style="border-radius: 8px; min-height: 38px;">
+                <input type="text" name="coverUrl" id="coverUrlInput" class="form-control form-control-sm" placeholder="https://drive.google.com/..." style="border-radius: 8px; min-height: 38px;">
               </div>
               
               <div class="mb-2">
@@ -1256,8 +1256,9 @@
           </div>
           <div id="modalDriveLink"></div>
           <div class="mb-2" id="modalCoverUrlGroup">
-            <label class="form-label mb-1">封面連結</label>
-            <input type="text" id="modalCoverUrl" class="form-control form-control-sm" placeholder="https://..." style="border-radius: 8px; min-height: 38px;">
+            <label class="form-label mb-1">封面 Drive 連結</label>
+            <input type="text" id="modalCoverUrl" class="form-control form-control-sm" placeholder="https://drive.google.com/..." style="border-radius: 8px; min-height: 38px;">
+            <div id="modalCoverLink" class="mt-2"></div>
           </div>
         </div>
         <div class="modal-footer border-0 pt-0">
@@ -2687,7 +2688,7 @@
       var url = item.coverUrl || "";
       var text = name ? ("封面：" + name) : "封面：未指定";
       var color = name ? "#5b6b80" : "#b45309";
-      var link = url ? ' <a href="' + url + '" target="_blank" style="color:#10243f;">封面連結</a>' : ' <span style="color:#b45309;">未有連結</span>';
+      var link = url ? ' <a href="' + url + '" target="_blank" class="btn btn-xs btn-outline-primary py-0 px-2" style="font-size:0.7rem;">封面 Drive</a>' : ' <span style="color:#b45309;">未有連結</span>';
       return '<div style="font-size:0.72rem;color:' + color + ';">' + text + link + '</div>';
     }
     function renderTable(items) {
@@ -3019,6 +3020,12 @@
         : `<button class="btn btn-sm btn-light text-muted w-100 py-2" disabled style="border-radius: 8px;">未提供  Google Drive 連結 </button>`;
 
       document.getElementById('modalDriveLink').innerHTML = modalDriveBtn;
+      var coverLink = document.getElementById('modalCoverLink');
+      if (coverLink) {
+        coverLink.innerHTML = (item.coverUrl && item.coverUrl.trim())
+          ? '<a href="' + item.coverUrl + '" target="_blank" class="btn btn-sm btn-outline-primary w-100 py-2" style="border-radius: 8px;">開啟封面 Drive</a>'
+          : '<button class="btn btn-sm btn-light text-muted w-100 py-2" disabled style="border-radius: 8px;">未提供封面 Drive 連結</button>';
+      }
       
       updateModal.show();
     }
