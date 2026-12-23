@@ -57,11 +57,11 @@
     var API = "https://script.google.com/macros/s/AKfycbwCcwpUt1j_JTa6aXTRiQ2dL4UCtCT5RzvRpE7buBozuxHC2Q3sB8bhzc8HkIT22yUl/exec";
     var group = "competition";
     function esc(text) {
-      return String(text || "").replace(/[&<>"]/g, function(ch) {
-        if (ch === "&") return "&";
-        if (ch === "<") return "<";
-        if (ch === ">") return ">";
-        return """;
+      return String(text || "").replace(/[&<>\"]/g, function(ch) {
+        if (ch === "&") return "&" + "amp;";
+        if (ch === "<") return "&" + "lt;";
+        if (ch === ">") return "&" + "gt;";
+        return "&" + "quot;";
       });
     }
     function call(params) {
