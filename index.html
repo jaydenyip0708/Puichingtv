@@ -1077,6 +1077,10 @@
                 <label class="form-label mb-1">封面設計（IG 必填）</label>
                 <select name="coverDesigner" id="coverDesignerSelect" class="form-select form-select-sm"></select>
               </div>
+              <div class="mb-2" id="coverUrlGroup">
+                <label class="form-label mb-1">封面連結</label>
+                <input type="url" name="coverUrl" id="coverUrlInput" class="form-control form-control-sm" placeholder="https://..." style="border-radius: 8px; min-height: 38px;">
+              </div>
 
               <div class="mb-2">
                 <label class="form-label mb-1">專案  Drive 連結 </label>
@@ -1223,6 +1227,10 @@
             <label class="form-label mb-1">封面設計</label>
             <select id="modalCoverDesigner" class="form-select form-select-sm" style="border-radius: 8px; min-height: 38px;"></select>
           </div>
+          <div class="mb-2" id="modalCoverUrlGroup">
+            <label class="form-label mb-1">封面連結</label>
+            <input type="url" id="modalCoverUrl" class="form-control form-control-sm" placeholder="https://..." style="border-radius: 8px; min-height: 38px;">
+          </div>
           <div class="mb-2" id="modalNormalDateGroup">
             <label class="form-label mb-1">IG 版預計上架日（留空即不發佈）</label>
             <input type="date" id="modalNormalDate" class="form-control form-control-sm" style="border-radius: 8px; min-height: 38px;">
@@ -1334,6 +1342,7 @@
             <div class="col-md-6"><label class="form-label mb-1">負責人 </label><select id="adminLeader" class="form-select form-select-sm"></select></div>
             <div class="col-md-6"><label class="form-label mb-1">剪接師 </label><select id="adminEditor" class="form-select form-select-sm"></select></div>
             <div class="col-md-6"><label class="form-label mb-1">封面設計 </label><select id="adminCoverDesigner" class="form-select form-select-sm"></select></div>
+            <div class="col-md-6"><label class="form-label mb-1">封面連結 </label><input id="adminCoverUrl" class="form-control form-control-sm"></div>
             <div class="col-md-4"><label class="form-label mb-1">IG 進度 </label><select id="adminNormalStatus" class="form-select form-select-sm" onchange="if(this.value==='不發佈') document.getElementById('adminNormalDate').value=''"><option>待剪接</option><option>剪接中</option><option>審核修片中</option><option>待發佈</option><option>待上架</option><option>已上架</option><option>不發佈</option></select></div>
             <div class="col-md-4"><label class="form-label mb-1">IG 上架日 </label><input type="date" id="adminNormalDate" class="form-control form-control-sm"></div>
             <div class="col-md-4"><label class="form-label mb-1">需要  TDM</label><select id="adminNeedTdm" class="form-select form-select-sm"><option value="是">是</option><option value="否">否</option></select></div>
@@ -2286,6 +2295,7 @@
       document.getElementById("adminTdmStatus").value = item.tdmStatus || "不需要";
       document.getElementById("adminTdmDate").value = item.tdmTargetDate || "";
       document.getElementById("adminNotes").value = item.notes || "";
+      document.getElementById("adminCoverUrl").value = item.coverUrl || "";
       adminEditModal.show();
     }
 
@@ -2303,7 +2313,8 @@
         tdmStatus: document.getElementById("adminTdmStatus").value,
         tdmTargetDate: document.getElementById("adminTdmStatus").value === "不發佈" ? "" : document.getElementById("adminTdmDate").value,
         notes: document.getElementById("adminNotes").value,
-        coverDesigner: document.getElementById("adminCoverDesigner").value
+        coverDesigner: document.getElementById("adminCoverDesigner").value,
+        coverUrl: document.getElementById("adminCoverUrl").value
       };
       callAppsScript("adminUpdateProject", payload).then(function(res) {
         alert(res.message);
@@ -2664,9 +2675,11 @@
     function coverLine(item) {
       if (!needsCover(item)) return "";
       var name = item.coverDesigner || "";
+      var url = item.coverUrl || "";
       var text = name ? ("封面：" + name) : "封面：未指定";
       var color = name ? "#5b6b80" : "#b45309";
-      return '<div style="font-size:0.72rem;color:' + color + ';">' + text + '</div>';
+      var link = url ? ' <a href="' + url + '" target="_blank" style="color:#10243f;">封面連結</a>' : ' <span style="color:#b45309;">未有連結</span>';
+      return '<div style="font-size:0.72rem;color:' + color + ';">' + text + link + '</div>';
     }
     function renderTable(items) {
       const tbodyDesktop = document.getElementById('tableBodyDesktop');
@@ -2958,8 +2971,11 @@
       populateModalSelect('modalEditor', membersList);
       document.getElementById('modalEditor').value = item.editor || '';
       fillDesignerSelect('modalCoverDesigner', item.coverDesigner || '');
+      document.getElementById('modalCoverUrl').value = item.coverUrl || '';
       var coverGroup = document.getElementById('modalCoverGroup');
+      var coverUrlGroup = document.getElementById('modalCoverUrlGroup');
       if (coverGroup) coverGroup.style.display = versionType === 'tdm' ? 'none' : '';
+      if (coverUrlGroup) coverUrlGroup.style.display = versionType === 'tdm' ? 'none' : '';
 
       const normalGroup = document.getElementById('modalNormalDateGroup');
       const tdmGroup = document.getElementById('modalTdmDateGroup');
@@ -2999,6 +3015,7 @@
       const leader = document.getElementById('modalLeader').value;
       const editor = document.getElementById('modalEditor').value;
       const coverDesigner = document.getElementById('modalCoverDesigner') ? document.getElementById('modalCoverDesigner').value : '';
+      const coverUrl = document.getElementById('modalCoverUrl') ? document.getElementById('modalCoverUrl').value.trim() : '';
       const status = document.getElementById('modalStatus').value;
       const notes = document.getElementById('modalNotes').value;
 
@@ -3020,7 +3037,8 @@
         normalTargetDate: normalTargetDate,
         tdmTargetDate: tdmTargetDate,
         driveUrl: driveUrl,
-        coverDesigner: coverDesigner
+        coverDesigner: coverDesigner,
+        coverUrl: coverUrl
       }).then(function(res) {
         btn.disabled = false;
         btn.innerText = '儲存變更';
