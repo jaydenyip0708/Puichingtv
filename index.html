@@ -1066,25 +1066,24 @@
 
               <div class="mb-2">
                 <label class="form-label mb-1">專案負責人 </label>
-                <select name="leader" id="leaderSelect" class="form-select form-select-sm" required></select>
+                <select name="leader" id="leaderSelect" class="form-select form-select-sm"></select>
               </div>
 
               <div class="mb-2">
                 <label class="form-label mb-1">剪接師 </label>
-                <select name="editor" id="editorSelect" class="form-select form-select-sm" required></select>
+                <select name="editor" id="editorSelect" class="form-select form-select-sm"></select>
               </div>
               <div class="mb-2" id="coverDesignerGroup">
                 <label class="form-label mb-1">封面設計（IG 必填）</label>
                 <select name="coverDesigner" id="coverDesignerSelect" class="form-select form-select-sm"></select>
               </div>
-              <div class="mb-2" id="coverUrlGroup">
-                <label class="form-label mb-1">封面連結</label>
-                <input type="text" name="coverUrl" id="coverUrlInput" class="form-control form-control-sm" placeholder="https://..." style="border-radius: 8px; min-height: 38px;">
-              </div>
-
               <div class="mb-2">
                 <label class="form-label mb-1">專案  Drive 連結 </label>
                 <input type="url" name="driveUrl" class="form-control form-control-sm" placeholder="https://drive.google.com/..." style="border-radius: 8px; min-height: 38px;">
+              </div>
+              <div class="mb-2" id="coverUrlGroup">
+                <label class="form-label mb-1">封面連結</label>
+                <input type="text" name="coverUrl" id="coverUrlInput" class="form-control form-control-sm" placeholder="https://..." style="border-radius: 8px; min-height: 38px;">
               </div>
               
               <div class="mb-2">
@@ -1227,10 +1226,6 @@
             <label class="form-label mb-1">封面設計</label>
             <select id="modalCoverDesigner" class="form-select form-select-sm" style="border-radius: 8px; min-height: 38px;"></select>
           </div>
-          <div class="mb-2" id="modalCoverUrlGroup">
-            <label class="form-label mb-1">封面連結</label>
-            <input type="text" id="modalCoverUrl" class="form-control form-control-sm" placeholder="https://..." style="border-radius: 8px; min-height: 38px;">
-          </div>
           <div class="mb-2" id="modalNormalDateGroup">
             <label class="form-label mb-1">IG 版預計上架日（留空即不發佈）</label>
             <input type="date" id="modalNormalDate" class="form-control form-control-sm" style="border-radius: 8px; min-height: 38px;">
@@ -1242,7 +1237,7 @@
 
           <div class="mb-3">
             <label class="form-label mb-1">當前進度選項 </label>
-            <select id="modalStatus" class="form-select form-select-sm" style="border-radius: 8px; min-height: 40px;" onchange="clearDateIfUnpublished(this.value)">
+            <select id="modalStatus" class="form-select form-select-sm" style="border-radius: 8px; min-height: 40px;" onchange="clearDateIfUnpublished(this.value); toggleCoverFields(this.value)">
               <option value="待剪接">待剪接</option>
               <option value="剪接中">剪接中</option>
               <option value="審核修片中">審核修片中</option>
@@ -1260,6 +1255,10 @@
             <input type="url" id="modalDriveUrl" class="form-control form-control-sm" placeholder="https://drive.google.com/..." style="border-radius: 8px; min-height: 38px;">
           </div>
           <div id="modalDriveLink"></div>
+          <div class="mb-2" id="modalCoverUrlGroup">
+            <label class="form-label mb-1">封面連結</label>
+            <input type="text" id="modalCoverUrl" class="form-control form-control-sm" placeholder="https://..." style="border-radius: 8px; min-height: 38px;">
+          </div>
         </div>
         <div class="modal-footer border-0 pt-0">
           <button type="button" class="btn btn-light py-2 w-100 mb-2 d-md-none" data-bs-dismiss="modal" style="border-radius: 8px;">取消 </button>
@@ -1339,11 +1338,12 @@
             <div class="col-12"><label class="form-label mb-1">節目名稱 </label><input id="adminTitle" class="form-control form-control-sm"></div>
             <div class="col-md-6"><label class="form-label mb-1">類別 </label><select id="adminCategory" class="form-select form-select-sm"></select></div>
             <div class="col-md-6"><label class="form-label mb-1">Drive 連結 </label><input id="adminDrive" class="form-control form-control-sm"></div>
+            <div class="col-md-6"><label class="form-label mb-1">封面連結 </label><input id="adminCoverUrl" class="form-control form-control-sm"></div>
             <div class="col-md-6"><label class="form-label mb-1">負責人 </label><select id="adminLeader" class="form-select form-select-sm"></select></div>
             <div class="col-md-6"><label class="form-label mb-1">剪接師 </label><select id="adminEditor" class="form-select form-select-sm"></select></div>
             <div class="col-md-6"><label class="form-label mb-1">封面設計 </label><select id="adminCoverDesigner" class="form-select form-select-sm"></select></div>
-            <div class="col-md-6"><label class="form-label mb-1">封面連結 </label><input id="adminCoverUrl" class="form-control form-control-sm"></div>
-            <div class="col-md-4"><label class="form-label mb-1">IG 進度 </label><select id="adminNormalStatus" class="form-select form-select-sm" onchange="if(this.value==='不發佈') document.getElementById('adminNormalDate').value=''"><option>待剪接</option><option>剪接中</option><option>審核修片中</option><option>待發佈</option><option>待上架</option><option>已上架</option><option>不發佈</option></select></div>
+
+            <div class="col-md-4"><label class="form-label mb-1">IG 進度 </label><select id="adminNormalStatus" class="form-select form-select-sm" onchange="if(this.value==='不發佈') document.getElementById('adminNormalDate').value=''; toggleCoverFields(this.value)"><option>待剪接</option><option>剪接中</option><option>審核修片中</option><option>待發佈</option><option>待上架</option><option>已上架</option><option>不發佈</option></select></div>
             <div class="col-md-4"><label class="form-label mb-1">IG 上架日 </label><input type="date" id="adminNormalDate" class="form-control form-control-sm"></div>
             <div class="col-md-4"><label class="form-label mb-1">需要  TDM</label><select id="adminNeedTdm" class="form-select form-select-sm"><option value="是">是</option><option value="否">否</option></select></div>
             <div class="col-md-6"><label class="form-label mb-1">TDM 進度 </label><select id="adminTdmStatus" class="form-select form-select-sm" onchange="if(this.value==='不發佈') document.getElementById('adminTdmDate').value=''"><option>待剪接</option><option>剪接中</option><option>審核修片中</option><option>待發佈</option><option>待上架</option><option>已上架</option><option>不發佈</option><option>不需要</option></select></div>
@@ -1850,9 +1850,9 @@
           if (data.members) {
             managersList = data.members;
             membersList = data.members;
-            initSearchableSelect('leaderSelect', data.members);
+            initSearchableSelect('leaderSelect', data.members, '未指定');
             initSearchableSelect('filterLeader', data.members, '所有負責人', applyFilters);
-            initSearchableSelect('editorSelect', data.members);
+            initSearchableSelect('editorSelect', data.members, '未指定');
             initSearchableSelect('filterEditor', data.members, '所有剪接師', applyFilters);
           }
           if (data.designers) {
@@ -2285,8 +2285,10 @@
       document.getElementById("adminRowIndex").value = item.rowIndex;
       document.getElementById("adminTitle").value = item.title || "";
       fillAdminSelect("adminCategory", Array.from(document.getElementById("catSelect").options).map(function(o) { return o.value; }).filter(Boolean), item.category);
-      fillAdminSelect("adminLeader", managersList, item.leader);
-      fillAdminSelect("adminEditor", membersList, item.editor);
+      initSearchableSelect("adminLeader", managersList, "未指定");
+      if (item.leader && choicesInstances["adminLeader"]) { try { choicesInstances["adminLeader"].setChoiceByValue(item.leader); } catch (e) {} }
+      initSearchableSelect("adminEditor", membersList, "未指定");
+      if (item.editor && choicesInstances["adminEditor"]) { try { choicesInstances["adminEditor"].setChoiceByValue(item.editor); } catch (e) {} }
       fillDesignerSelect("adminCoverDesigner", item.coverDesigner || "");
       document.getElementById("adminDrive").value = item.driveUrl || "";
       document.getElementById("adminNormalStatus").value = item.normalStatus || "待剪接";
@@ -2296,6 +2298,7 @@
       document.getElementById("adminTdmDate").value = item.tdmTargetDate || "";
       document.getElementById("adminNotes").value = item.notes || "";
       document.getElementById("adminCoverUrl").value = item.coverUrl || "";
+      toggleCoverFields(item.normalStatus || "");
       adminEditModal.show();
     }
 
@@ -2583,14 +2586,14 @@
       startLoading('正在載入負責人...');
       callAppsScript("getProjectManagers").then(function(managers) {
           managersList = managers || [];
-          initSearchableSelect('leaderSelect', managers);
+          initSearchableSelect('leaderSelect', managers, '未指定');
           initSearchableSelect('filterLeader', managers, '所有負責人', applyFilters);
           finishLoading();
         }).catch(function() { finishLoading(); });
       startLoading('正在載入成員...');
       callAppsScript("getMembers").then(function(members) {
           membersList = members || [];
-          initSearchableSelect('editorSelect', members);
+          initSearchableSelect('editorSelect', members, '未指定');
           initSearchableSelect('filterEditor', members, '所有剪接師', applyFilters);
           finishLoading();
         }).catch(function() { finishLoading(); });
@@ -2659,15 +2662,21 @@
       return (designersList || []).map(function(d) { return d.name || d; }).filter(Boolean);
     }
     function fillDesignerSelect(id, selected) {
-      var el = document.getElementById(id);
-      if (!el) return;
       var names = designerNames();
-      el.innerHTML = '<option value="">未指定</option>' + names.map(function(name) {
-        return '<option value="' + name + '"' + (name === selected ? ' selected' : '') + '>' + name + '</option>';
-      }).join("");
-      if (selected && names.indexOf(selected) === -1) {
-        el.innerHTML += '<option value="' + selected + '" selected>' + selected + '</option>';
+      if (selected && names.indexOf(selected) === -1) names = names.concat([selected]);
+      initSearchableSelect(id, names, '未指定');
+      if (selected && choicesInstances[id]) {
+        try { choicesInstances[id].setChoiceByValue(selected); } catch (e) {}
       }
+    }
+    function toggleCoverFields(status) {
+      var hide = status === "不發佈";
+      ["coverDesignerGroup", "coverUrlGroup", "modalCoverGroup", "modalCoverUrlGroup", "adminCoverDesigner", "adminCoverUrl"].forEach(function(id) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        var box = el.closest(".mb-2, .col-md-6, .col-12") || el;
+        box.style.display = hide ? "none" : "";
+      });
     }
     function needsCover(item) {
       return item && item.normalStatus !== "不發佈";
@@ -2965,11 +2974,14 @@
       document.getElementById('modalTitle').innerText = item.title;
       document.getElementById('modalSubTitle').innerText = versionType === 'tdm' ? '正在編輯 「 TDM 版本 」 進度' : '正在編輯 「 IG 版本 」 進度';
       
-      populateModalSelect('modalLeader', managersList);
-      document.getElementById('modalLeader').value = item.leader || '';
-
-      populateModalSelect('modalEditor', membersList);
-      document.getElementById('modalEditor').value = item.editor || '';
+      initSearchableSelect('modalLeader', managersList, '未指定');
+      if (item.leader && choicesInstances['modalLeader']) {
+        try { choicesInstances['modalLeader'].setChoiceByValue(item.leader); } catch (e) {}
+      }
+      initSearchableSelect('modalEditor', membersList, '未指定');
+      if (item.editor && choicesInstances['modalEditor']) {
+        try { choicesInstances['modalEditor'].setChoiceByValue(item.editor); } catch (e) {}
+      }
       if (!designersList.length) {
         callAppsScript("getDesigners").then(function(list) {
           designersList = list || [];
@@ -2979,10 +2991,11 @@
       fillDesignerSelect('modalCoverDesigner', item.coverDesigner || '');
       var coverUrlEl = document.getElementById('modalCoverUrl');
       if (coverUrlEl) coverUrlEl.value = item.coverUrl || '';
+      var hideCover = versionType === 'tdm' || item.normalStatus === '不發佈';
       var coverGroup = document.getElementById('modalCoverGroup');
       var coverUrlGroup = document.getElementById('modalCoverUrlGroup');
-      if (coverGroup) coverGroup.style.display = versionType === 'tdm' ? 'none' : '';
-      if (coverUrlGroup) coverUrlGroup.style.display = versionType === 'tdm' ? 'none' : '';
+      if (coverGroup) coverGroup.style.display = hideCover ? 'none' : '';
+      if (coverUrlGroup) coverUrlGroup.style.display = hideCover ? 'none' : '';
 
       const normalGroup = document.getElementById('modalNormalDateGroup');
       const tdmGroup = document.getElementById('modalTdmDateGroup');
