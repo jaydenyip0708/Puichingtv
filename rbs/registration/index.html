@@ -19,22 +19,23 @@
     .groups { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     @media (max-width: 720px) { .groups { grid-template-columns: 1fr; } }
     .card { background: #fff; border: 1px solid #e3e8ef; border-radius: 10px; padding: 16px; }
-    .card h2 { margin: 0 0 8px; font-size: 18px; }
+    .card h2 { margin: 0 0 8px; font-size: 18px; color: #10243f; }
     .meta { color: #5b6b80; font-size: 14px; margin: 4px 0; }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; align-items: center; }
     button, input { font-family: inherit; }
     button { background: #10243f; color: #fff; border: 0; border-radius: 6px; padding: 9px 12px; font-weight: 700; cursor: pointer; }
     button.ghost { background: #fff; color: #10243f; border: 1px solid #d5dce6; }
-    input { border: 1px solid #d5dce6; border-radius: 6px; padding: 9px 10px; }
+    input { border: 1px solid #d5dce6; border-radius: 6px; padding: 9px 10px; color: #10243f; background: #fff; }
     .badge { display: inline-block; border-radius: 99px; padding: 2px 8px; font-size: 12px; font-weight: 700; }
     .open { background: #dcfce7; color: #166534; }
-    .closed { background: #e5e7eb; color: #6b7280; }
-    table { width: 100%; border-collapse: collapse; margin-top: 16px; background: #fff; }
-    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #eef1f5; font-size: 14px; vertical-align: top; }
-    th { color: #5b6b80; font-weight: 600; }
+    .closed { background: #e5e7eb; color: #374151; }
     .tabs { display: flex; gap: 8px; margin-top: 16px; }
-    .tabs button.on { background: #10243f; }
     .tabs button { background: #fff; color: #10243f; border: 1px solid #d5dce6; }
+    .tabs button.on { background: #10243f; color: #fff; border-color: #10243f; }
+    table { width: 100%; border-collapse: collapse; margin-top: 16px; background: #fff; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #eef1f5; font-size: 14px; vertical-align: top; color: #10243f; }
+    th { color: #5b6b80; font-weight: 600; }
+    .empty { margin-top: 12px; }
   </style>
 </head>
 <body>
@@ -47,8 +48,8 @@
   <main class="wrap">
     <div class="groups" id="overview">載入中...</div>
     <div class="tabs">
-      <button id="tab-competition" class="on" onclick="showGroup('competition')">競賽組</button>
-      <button id="tab-performance" onclick="showGroup('performance')">表演組</button>
+      <button id="tab-competition" class="on" type="button" onclick="showGroup('competition')">競賽組</button>
+      <button id="tab-performance" type="button" onclick="showGroup('performance')">表演組</button>
     </div>
     <div id="list"></div>
   </main>
@@ -84,9 +85,9 @@
         '<div class="meta">截止日期：' + esc((info && info.deadline) || "未設定") + '</div>' +
         '<div class="meta">已報名：' + ((info && info.count) || 0) + ' 組</div>' +
         '<div class="row">' +
-        '<button onclick="toggleStatus(\'' + key + '\',' + (closed ? 0 : 1) + ')">' + (closed ? "開啟報名" : "關閉報名") + '</button>' +
+        '<button type="button" onclick="toggleStatus(\'' + key + '\',' + (closed ? 0 : 1) + ')">' + (closed ? "開啟報名" : "關閉報名") + '</button>' +
         '<input id="date-' + key + '" type="date" value="' + toInput(info && info.deadline) + '">' +
-        '<button class="ghost" onclick="saveDate(\'' + key + '\')">儲存截止日期</button>' +
+        '<button type="button" class="ghost" onclick="saveDate(\'' + key + '\')">儲存截止日期</button>' +
         '</div></section>';
     }
     function toInput(text) {
@@ -107,17 +108,19 @@
       group = next;
       document.getElementById("tab-competition").className = next === "competition" ? "on" : "";
       document.getElementById("tab-performance").className = next === "performance" ? "on" : "";
-      document.getElementById("list").innerHTML = "載入中...";
+      document.getElementById("list").innerHTML = '<div class="card empty">載入中...</div>';
       call("action=listRegistrations&group=" + next).then(function(res) {
         var items = (res && res.items) || [];
         if (!items.length) {
-          document.getElementById("list").innerHTML = '<div class="card" style="margin-top:12px">未有報名</div>';
+          document.getElementById("list").innerHTML = '<div class="card empty">未有報名</div>';
           return;
         }
         var rows = items.map(function(item) {
-          return "<tr><td>" + esc(item.time) + "</td><td>" + esc(item.leaderName) + "<div class='meta'>" + esc(item.leaderClass) + "</div></td><td>" + esc(item.performance) + "</td><td>" + esc(item.members) + "</td><td>" + esc(item.email) + "</td></tr>";
+          return "<tr><td>" + esc(item.time) + "</td><td>" + esc(item.leaderName) + "<div class='meta'>" + esc(item.leaderClass) + "</div></td><td>" + esc(item.performance) + "</td><td>" + esc(item.members).replace(/\n/g, "<br>") + "</td><td>" + esc(item.email) + "</td></tr>";
         }).join("");
         document.getElementById("list").innerHTML = "<table><thead><tr><th>時間</th><th>組長</th><th>表演內容</th><th>組員</th><th>電郵</th></tr></thead><tbody>" + rows + "</tbody></table>";
+      }).catch(function() {
+        document.getElementById("list").innerHTML = '<div class="card empty">讀取失敗</div>';
       });
     }
     function toggleStatus(key, status) {
