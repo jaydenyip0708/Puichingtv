@@ -1079,7 +1079,7 @@
               </div>
               <div class="mb-2" id="coverUrlGroup">
                 <label class="form-label mb-1">封面連結</label>
-                <input type="url" name="coverUrl" id="coverUrlInput" class="form-control form-control-sm" placeholder="https://..." style="border-radius: 8px; min-height: 38px;">
+                <input type="text" name="coverUrl" id="coverUrlInput" class="form-control form-control-sm" placeholder="https://..." style="border-radius: 8px; min-height: 38px;">
               </div>
 
               <div class="mb-2">
@@ -1229,7 +1229,7 @@
           </div>
           <div class="mb-2" id="modalCoverUrlGroup">
             <label class="form-label mb-1">封面連結</label>
-            <input type="url" id="modalCoverUrl" class="form-control form-control-sm" placeholder="https://..." style="border-radius: 8px; min-height: 38px;">
+            <input type="text" id="modalCoverUrl" class="form-control form-control-sm" placeholder="https://..." style="border-radius: 8px; min-height: 38px;">
           </div>
           <div class="mb-2" id="modalNormalDateGroup">
             <label class="form-label mb-1">IG 版預計上架日（留空即不發佈）</label>
@@ -2970,8 +2970,15 @@
 
       populateModalSelect('modalEditor', membersList);
       document.getElementById('modalEditor').value = item.editor || '';
+      if (!designersList.length) {
+        callAppsScript("getDesigners").then(function(list) {
+          designersList = list || [];
+          fillDesignerSelect('modalCoverDesigner', item.coverDesigner || '');
+        });
+      }
       fillDesignerSelect('modalCoverDesigner', item.coverDesigner || '');
-      document.getElementById('modalCoverUrl').value = item.coverUrl || '';
+      var coverUrlEl = document.getElementById('modalCoverUrl');
+      if (coverUrlEl) coverUrlEl.value = item.coverUrl || '';
       var coverGroup = document.getElementById('modalCoverGroup');
       var coverUrlGroup = document.getElementById('modalCoverUrlGroup');
       if (coverGroup) coverGroup.style.display = versionType === 'tdm' ? 'none' : '';
