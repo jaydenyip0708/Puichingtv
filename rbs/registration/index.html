@@ -46,7 +46,7 @@
     </div>
   </header>
   <main class="wrap">
-    <div class="groups" id="overview">載入中...</div>
+    <div class="groups" id="overview"></div>
     <div class="tabs">
       <button id="tab-competition" class="on" type="button" onclick="showGroup('competition')">競賽組</button>
       <button id="tab-performance" type="button" onclick="showGroup('performance')">表演組</button>
@@ -65,18 +65,26 @@
       });
     }
     function call(params) {
-      return new Promise(function(resolve, reject) {
-        var cb = "cb" + Date.now() + Math.floor(Math.random() * 1000);
-        var timer = setTimeout(function() { reject(new Error("逾時")); }, 15000);
-        window[cb] = function(data) {
-          clearTimeout(timer);
-          delete window[cb];
-          resolve(data || {});
-        };
-        var s = document.createElement("script");
-        s.src = API + "?" + params + "&callback=" + cb;
-        s.onerror = function() { clearTimeout(timer); reject(new Error("連線失敗")); };
-        document.body.appendChild(s);
+      return fetch(API + "?" + params, { redirect: "follow" }).then(function(r) {
+        if (!r.ok) throw new Error("讀取失敗");
+        return r.json();
+      }).catch(function() {
+        return new Promise(function(resolve, reject) {
+          var cb = "cb" + Date.now() + Math.floor(Math.random() * 1000);
+          var done = false;
+          var timer = setTimeout(function() { if (!done) { done = true; reject(new Error("逾時")); } }, 10000);
+          window[cb] = function(data) {
+            if (done) return;
+            done = true;
+            clearTimeout(timer);
+            delete window[cb];
+            resolve(data || {});
+          };
+          var s = document.createElement("script");
+          s.src = API + "?" + params + "&callback=" + cb;
+          s.onerror = function() { if (!done) { done = true; clearTimeout(timer); reject(new Error("連線失敗")); } };
+          document.body.appendChild(s);
+        });
       });
     }
     function groupCard(key, title, info) {
@@ -101,7 +109,7 @@
           groupCard("competition", "競賽組", res.competition) +
           groupCard("performance", "表演組", res.performance);
       }).catch(function() {
-        document.getElementById("overview").innerText = "讀取失敗";
+        document.getElementById("overview").innerHTML = groupCard("competition", "競賽組", {}) + groupCard("performance", "表演組", {}) + '<div class="card empty">讀取失敗，請重新整理</div>';
       });
     }
     function showGroup(next) {
@@ -130,6 +138,7 @@
       var date = document.getElementById("date-" + key).value;
       call("action=setDeadline&group=" + key + "&date=" + encodeURIComponent(date)).then(function() { loadOverview(); });
     }
+    document.getElementById("overview").innerHTML = groupCard("competition", "競賽組", {}) + groupCard("performance", "表演組", {});
     loadOverview();
     showGroup("competition");
   </script>
