@@ -1073,6 +1073,10 @@
                 <label class="form-label mb-1">剪接師 </label>
                 <select name="editor" id="editorSelect" class="form-select form-select-sm" required></select>
               </div>
+              <div class="mb-2" id="coverDesignerGroup">
+                <label class="form-label mb-1">封面設計（IG 必填）</label>
+                <select name="coverDesigner" id="coverDesignerSelect" class="form-select form-select-sm"></select>
+              </div>
 
               <div class="mb-2">
                 <label class="form-label mb-1">專案  Drive 連結 </label>
@@ -1215,6 +1219,10 @@
             </div>
           </div>
 
+          <div class="mb-2" id="modalCoverGroup">
+            <label class="form-label mb-1">封面設計</label>
+            <select id="modalCoverDesigner" class="form-select form-select-sm" style="border-radius: 8px; min-height: 38px;"></select>
+          </div>
           <div class="mb-2" id="modalNormalDateGroup">
             <label class="form-label mb-1">IG 版預計上架日（留空即不發佈）</label>
             <input type="date" id="modalNormalDate" class="form-control form-control-sm" style="border-radius: 8px; min-height: 38px;">
@@ -1325,6 +1333,7 @@
             <div class="col-md-6"><label class="form-label mb-1">Drive 連結 </label><input id="adminDrive" class="form-control form-control-sm"></div>
             <div class="col-md-6"><label class="form-label mb-1">負責人 </label><select id="adminLeader" class="form-select form-select-sm"></select></div>
             <div class="col-md-6"><label class="form-label mb-1">剪接師 </label><select id="adminEditor" class="form-select form-select-sm"></select></div>
+            <div class="col-md-6"><label class="form-label mb-1">封面設計 </label><select id="adminCoverDesigner" class="form-select form-select-sm"></select></div>
             <div class="col-md-4"><label class="form-label mb-1">IG 進度 </label><select id="adminNormalStatus" class="form-select form-select-sm" onchange="if(this.value==='不發佈') document.getElementById('adminNormalDate').value=''"><option>待剪接</option><option>剪接中</option><option>審核修片中</option><option>待發佈</option><option>待上架</option><option>已上架</option><option>不發佈</option></select></div>
             <div class="col-md-4"><label class="form-label mb-1">IG 上架日 </label><input type="date" id="adminNormalDate" class="form-control form-control-sm"></div>
             <div class="col-md-4"><label class="form-label mb-1">需要  TDM</label><select id="adminNeedTdm" class="form-select form-select-sm"><option value="是">是</option><option value="否">否</option></select></div>
@@ -1392,6 +1401,7 @@
     let globalProjectsData = [];
     let managersList = [];
     let membersList = [];
+    let designersList = [];
 
     const statusConfig = {
       '待剪接':     { class: 'status-todo' },
@@ -1836,6 +1846,10 @@
             initSearchableSelect('editorSelect', data.members);
             initSearchableSelect('filterEditor', data.members, '所有剪接師', applyFilters);
           }
+          if (data.designers) {
+            designersList = data.designers;
+            fillDesignerSelect("coverDesignerSelect", "");
+          }
           // 專案（當月）
           if (data.projects) {
             globalProjectsData = data.projects;
@@ -2230,7 +2244,7 @@
         var tdmText = item.needTdm === "是" ? getAdminBadge(item.tdmStatus) : '<span class="text-muted small">不需要</span>';
         return '<tr>'
           + '<td><div class="admin-project-title">' + escAdmin(item.title) + '</div><span class="admin-category-pill">' + escAdmin(item.category || "-") + '</span></td>'
-          + '<td><div>' + escAdmin(item.leader || "-") + '</div><small class="text-muted">剪接：' + escAdmin(item.editor || "-") + '</small></td>'
+          + '<td><div>' + escAdmin(item.leader || "-") + '</div><small class="text-muted">剪接：' + escAdmin(item.editor || "-") + '</small>' + (item.normalStatus === "不發佈" ? "" : "<div class=\"text-muted small\">封面：" + escAdmin(item.coverDesigner || "未指定") + "</div>") + '</td>'
           + '<td>' + getAdminBadge(item.normalStatus) + '<div class="text-muted small mt-1">' + escAdmin(item.normalTargetDate || "-") + '</div></td>'
           + '<td>' + tdmText + (item.needTdm === "是" ? '<div class="text-muted small mt-1">' + escAdmin(item.tdmTargetDate || "-") + '</div>' : '') + '</td>'
           + '<td class="text-end text-nowrap admin-action-btns"><button class="btn btn-sm btn-outline-secondary me-1" onclick="openAdminEdit(' + item.rowIndex + ')">編輯</button><button class="btn btn-sm btn-outline-danger" onclick="deleteAdminProject(' + item.rowIndex + ')">刪除</button></td>'
@@ -2264,6 +2278,7 @@
       fillAdminSelect("adminCategory", Array.from(document.getElementById("catSelect").options).map(function(o) { return o.value; }).filter(Boolean), item.category);
       fillAdminSelect("adminLeader", managersList, item.leader);
       fillAdminSelect("adminEditor", membersList, item.editor);
+      fillDesignerSelect("adminCoverDesigner", item.coverDesigner || "");
       document.getElementById("adminDrive").value = item.driveUrl || "";
       document.getElementById("adminNormalStatus").value = item.normalStatus || "待剪接";
       document.getElementById("adminNormalDate").value = item.normalTargetDate || "";
@@ -2287,7 +2302,8 @@
         needTdm: document.getElementById("adminNeedTdm").value,
         tdmStatus: document.getElementById("adminTdmStatus").value,
         tdmTargetDate: document.getElementById("adminTdmStatus").value === "不發佈" ? "" : document.getElementById("adminTdmDate").value,
-        notes: document.getElementById("adminNotes").value
+        notes: document.getElementById("adminNotes").value,
+        coverDesigner: document.getElementById("adminCoverDesigner").value
       };
       callAppsScript("adminUpdateProject", payload).then(function(res) {
         alert(res.message);
@@ -2567,6 +2583,10 @@
           initSearchableSelect('filterEditor', members, '所有剪接師', applyFilters);
           finishLoading();
         }).catch(function() { finishLoading(); });
+      callAppsScript("getDesigners").then(function(designers) {
+          designersList = designers || [];
+          fillDesignerSelect("coverDesignerSelect", "");
+        }).catch(function() {});
     }
 
     function loadData() {
@@ -2624,6 +2644,30 @@
       return statusConfig[status] ? statusConfig[status].class : 'status-badge';
     }
 
+    function designerNames() {
+      return (designersList || []).map(function(d) { return d.name || d; }).filter(Boolean);
+    }
+    function fillDesignerSelect(id, selected) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      var names = designerNames();
+      el.innerHTML = '<option value="">未指定</option>' + names.map(function(name) {
+        return '<option value="' + name + '"' + (name === selected ? ' selected' : '') + '>' + name + '</option>';
+      }).join("");
+      if (selected && names.indexOf(selected) === -1) {
+        el.innerHTML += '<option value="' + selected + '" selected>' + selected + '</option>';
+      }
+    }
+    function needsCover(item) {
+      return item && item.normalStatus !== "不發佈";
+    }
+    function coverLine(item) {
+      if (!needsCover(item)) return "";
+      var name = item.coverDesigner || "";
+      var text = name ? ("封面：" + name) : "封面：未指定";
+      var color = name ? "#5b6b80" : "#b45309";
+      return '<div style="font-size:0.72rem;color:' + color + ';">' + text + '</div>';
+    }
     function renderTable(items) {
       const tbodyDesktop = document.getElementById('tableBodyDesktop');
       const mobileContainer = document.getElementById('mobileCardsContainer');
@@ -2661,7 +2705,7 @@
             </td>
             <td>
               <div>${item.leader}</div>
-              <small class="text-muted">剪接 : ${item.editor}</small>
+              <small class="text-muted">剪接 : ${item.editor}</small>${coverLine(item)}
             </td>
             <td>
               <div class="mb-1">
@@ -2712,7 +2756,7 @@
             
             <div class="d-flex flex-wrap gap-3 text-muted mb-2 pb-1" style="font-size: 0.78rem;">
               <span>負責人 : ${item.leader}</span>
-              <span>剪接 : ${item.editor}</span>
+              <span>剪接 : ${item.editor}</span>${coverLine(item)}
             </div>
 
             <div class="row g-2">
@@ -2913,6 +2957,9 @@
 
       populateModalSelect('modalEditor', membersList);
       document.getElementById('modalEditor').value = item.editor || '';
+      fillDesignerSelect('modalCoverDesigner', item.coverDesigner || '');
+      var coverGroup = document.getElementById('modalCoverGroup');
+      if (coverGroup) coverGroup.style.display = versionType === 'tdm' ? 'none' : '';
 
       const normalGroup = document.getElementById('modalNormalDateGroup');
       const tdmGroup = document.getElementById('modalTdmDateGroup');
@@ -2951,6 +2998,7 @@
       const versionType = document.getElementById('modalVersionType').value;
       const leader = document.getElementById('modalLeader').value;
       const editor = document.getElementById('modalEditor').value;
+      const coverDesigner = document.getElementById('modalCoverDesigner') ? document.getElementById('modalCoverDesigner').value : '';
       const status = document.getElementById('modalStatus').value;
       const notes = document.getElementById('modalNotes').value;
 
@@ -2971,7 +3019,8 @@
         editor: editor,
         normalTargetDate: normalTargetDate,
         tdmTargetDate: tdmTargetDate,
-        driveUrl: driveUrl
+        driveUrl: driveUrl,
+        coverDesigner: coverDesigner
       }).then(function(res) {
         btn.disabled = false;
         btn.innerText = '儲存變更';
