@@ -738,11 +738,11 @@
     }
 
     /* 後台進入動畫 */
-    #adminPanel {
-      animation: adminFadeIn 0.25s ease-out;
+    #adminPanel, #profilePanel, #activityPanel, .container-fluid.pb-5 {
+      animation: adminFadeIn 0.22s ease-out;
     }
     @keyframes adminFadeIn {
-      from { opacity: 0; transform: translateY(8px); }
+      from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
     }
     .bottom-nav-btn.active {
@@ -1742,6 +1742,27 @@
         .catch(function() {});
     }
 
+    function actorPayload(data) {
+      var session = readLoginSession() || {};
+      data = data || {};
+      data.actorEmail = session.email || "";
+      data.actorName = session.name || "";
+      return data;
+    }
+    function toggleMeSection(titleEl) {
+      var body = titleEl.nextElementSibling;
+      if (!body) return;
+      var open = body.style.display !== "none";
+      body.style.display = open ? "none" : "";
+      var mark = titleEl.querySelector("span");
+      if (mark) mark.textContent = open ? "▸" : "▾";
+    }
+    function playPanel(panel) {
+      if (!panel) return;
+      panel.style.animation = "none";
+      panel.offsetHeight;
+      panel.style.animation = "adminFadeIn 0.22s ease-out";
+    }
     function recordLoginVisit(email, name) {
       if (!email) return;
       fetch(APPS_SCRIPT_URL + "?action=recordLogin&email=" + encodeURIComponent(email) + "&name=" + encodeURIComponent(name || ""))
@@ -2014,7 +2035,8 @@
         adminPage.offset = (res.nextOffset || 0);
         adminPage.hasMore = !!res.hasMore;
         adminPage.loading = false;
-        document.getElementById("adminSheetHint").innerText = res.hasMore ? "已顯示 " + res.rows.length + " 項，滑到最底載入下 50 項" : "已顯示全部 " + res.rows.length + " 項";
+        var showAll = key === "manager" || key === "member" || key === "category";
+        document.getElementById("adminSheetHint").innerText = showAll ? "已顯示全部 " + res.rows.length + " 項" : (res.hasMore ? "已顯示 " + res.rows.length + " / " + (res.total || res.rows.length) + " 項" : "已顯示全部 " + res.rows.length + " 項");
 
         var isReadonly = res.readonly === true;
         var actionHeader = isReadonly ? "" : "<th></th>";
@@ -2041,10 +2063,10 @@
           return '<div class="admin-card"><div class="admin-card-title">' + escAdmin(title.value || title.label) + '</div>' + lines + actions + '</div>';
         }).join("") || '<div class="text-muted small">沒有資料 </div>';
 
+        var pager = res.hasMore ? '<button type="button" class="btn btn-outline-dark w-100 mt-2" onclick="loadAdminSheet(\'' + key + '\', true)">下一頁</button>' : '';
         document.getElementById("adminSheetTable").innerHTML = 
           '<div class="admin-desktop-only"><table class="table table-sm align-middle"><thead class="table-light">' + head +'</thead><tbody>' + body +'</tbody></table></div>' +
-          '<div class="admin-mobile-only">' + cards +'</div>';
-        bindAdminScroll();
+          '<div class="admin-mobile-only">' + cards +'</div>' + pager;
       }).catch(function(err) {
         adminPage.loading = false;
         document.getElementById("adminSheetTable").innerHTML = '<div class="text-danger small">讀取失敗：' + escAdmin(err) + '</div>';
@@ -2113,9 +2135,7 @@
       panel.style.overflowY = "auto";
       panel.style.background = "#f8fafc";
       panel.style.zIndex = "1025";
-      panel.style.animation = "none";
-      panel.offsetHeight;
-      panel.style.animation = "adminFadeIn 0.25s ease-out";
+      playPanel(panel);
       window.scrollTo(0, 0);
       switchAdminTab("projects");
     }
@@ -2320,7 +2340,7 @@
         coverDesigner: selectedValue("adminCoverDesigner"),
         coverUrl: document.getElementById("adminCoverUrl").value
       };
-      callAppsScript("adminUpdateProject", payload).then(function(res) {
+      callAppsScript("adminUpdateProject", actorPayload(payload)).then(function(res) {
         alert(res.message);
         if (res.success) {
           adminEditModal.hide();
@@ -2960,7 +2980,7 @@
         if (el.type === "checkbox") data[el.name] = el.checked;
         else data[el.name] = el.value;
       });
-      callAppsScript("addProject", data).then(function(res) {
+      callAppsScript("addProject", actorPayload(data)).then(function(res) {
         alert(res.message);
         form.reset();
         document.getElementById('tdmDateGroup').style.display = 'none';
@@ -3063,7 +3083,7 @@
       btn.disabled = true;
       btn.innerText = '儲存中 ...';
 
-      callAppsScript("updateVersionProgress", {
+      callAppsScript("updateVersionProgress", actorPayload({
         rowIndex: rowIndex,
         versionType: versionType,
         status: status,
@@ -3075,7 +3095,7 @@
         driveUrl: driveUrl,
         coverDesigner: coverDesigner,
         coverUrl: coverUrl
-      }).then(function(res) {
+      })).then(function(res) {
         btn.disabled = false;
         btn.innerText = '儲存變更';
         if (!res || res.success === false) {
@@ -3138,6 +3158,8 @@
         var listTab = document.getElementById("list-tab");
         if (listTab) listTab.click();
       }
+      var main = document.querySelector(".container-fluid.pb-5");
+      if (main) playPanel(main);
     }
 
     // ===== 電腦左右面板收合 =====
@@ -3183,6 +3205,8 @@
         var listTab = document.getElementById("list-tab");
         if (listTab) listTab.click();
       }
+      var main = document.querySelector(".container-fluid.pb-5");
+      if (main) playPanel(main);
     }
 
     function openSideMenu() {
@@ -3300,6 +3324,7 @@
         panel.style.background = "#f8fafc";
         panel.style.overflowY = "auto";
         panel.style.padding = "16px";
+        playPanel(panel);
       }
       document.querySelectorAll(".bottom-nav-btn").forEach(function(btn) {
         btn.classList.toggle("active", btn.getAttribute("data-view") === "profile");
@@ -3433,6 +3458,7 @@
         panel.style.background = "#f8fafc";
         panel.style.overflowY = "auto";
         panel.style.padding = "16px";
+        playPanel(panel);
       }
       document.querySelectorAll(".container-fluid.pb-5").forEach(function(el) {
         if (el.id !== "activityPanel") el.style.display = "none";
@@ -3703,7 +3729,7 @@
         slots: slots
       };
       startLoading("正在儲存...");
-      callAppsScript("saveActivity", payload).then(function(res) {
+      callAppsScript("saveActivity", actorPayload(payload)).then(function(res) {
         finishLoading();
         alert(res && res.message ? res.message : "完成");
         if (res && res.success) {
@@ -3752,15 +3778,15 @@
         </div>
       </div>
       <div class="me-section">
-        <div class="me-title">我的拍攝</div>
+        <div class="me-title" onclick="toggleMeSection(this)" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;">我的拍攝 <span>▾</span></div>
         <div id="profileActivities"></div>
       </div>
       <div class="me-section">
-        <div class="me-title">我的公假</div>
+        <div class="me-title" onclick="toggleMeSection(this)" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;">我的公假 <span>▾</span></div>
         <div id="profileLeave"></div>
       </div>
       <div class="me-section">
-        <div class="me-title">我的專案</div>
+        <div class="me-title" onclick="toggleMeSection(this)" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;">我的專案 <span>▾</span></div>
         <div id="profileProjects"></div>
       </div>
       <button type="button" class="me-logout" onclick="openRedBlue()" style="background:#10243f;color:#fff;border-color:#10243f;margin-bottom:10px;">第八屆紅藍舞台</button>
