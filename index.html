@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <title>Puiching TV｜澳門培正中學校園電視台</title>
+  <meta name="description" content="Puiching TV（PCTV）是澳門培正中學校園電視台。由老師指導、同學製作，記錄校園、城市與紅藍故事。">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://puichingtv.top/">
+  <meta property="og:title" content="Puiching TV｜澳門培正中學校園電視台">
+  <meta property="og:description" content="由老師指導、同學製作的校園電視台。記錄校園、城市與紅藍故事。">
+  <meta property="og:url" content="https://puichingtv.top/">
+  <meta property="og:site_name" content="Puiching TV">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #0e2240;
+      --red: #b4232c;
+      --ink: #1a2332;
+      --muted: #5c6778;
+      --line: #e4e8ee;
+      --paper: #f4f6f8;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: #fff;
+      font-family: "Noto Sans TC", "PingFang HK", sans-serif;
+      line-height: 1.75;
+    }
+    a { color: inherit; text-decoration: none; }
+    .wrap { width: min(1080px, calc(100% - 48px)); margin: 0 auto; }
+    header {
+      position: sticky; top: 0; z-index: 10;
+      height: 68px;
+      background: rgba(255,255,255,.94);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(12px);
+    }
+    .nav { height: 100%; display: flex; align-items: center; justify-content: space-between; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img { width: 38px; height: 38px; border-radius: 50%; }
+    .brand b { display: block; font-size: 15px; letter-spacing: .2px; }
+    .brand span { display: block; color: var(--muted); font-size: 12px; margin-top: -2px; }
+    .nav-links { display: flex; align-items: center; gap: 28px; font-size: 14px; }
+    .nav-links a:hover { color: var(--red); }
+    .enter {
+      border: 1px solid var(--navy);
+      padding: 7px 14px;
+      font-weight: 500;
+    }
+    .enter:hover { background: var(--navy); color: #fff; }
+    .hero { padding: 96px 0 72px; border-bottom: 1px solid var(--line); }
+    .rule { width: 36px; height: 3px; background: var(--red); margin-bottom: 22px; }
+    .eyebrow { font-size: 13px; letter-spacing: 1.6px; color: var(--muted); margin: 0 0 14px; }
+    h1 {
+      font-family: "Noto Serif TC", serif;
+      font-size: clamp(42px, 6.4vw, 76px);
+      line-height: 1.12;
+      font-weight: 700;
+      margin: 0 0 22px;
+      letter-spacing: -1px;
+    }
+    .lead { max-width: 620px; font-size: 18px; color: #3d4858; margin: 0; }
+    .actions { display: flex; gap: 10px; margin-top: 32px; }
+    .btn { display: inline-flex; align-items: center; height: 44px; padding: 0 16px; font-size: 14px; font-weight: 500; }
+    .btn-dark { background: var(--navy); color: #fff; }
+    .btn-line { border: 1px solid #c9d0da; }
+    .meta { display: flex; gap: 36px; margin-top: 56px; padding-top: 22px; border-top: 1px solid var(--line); }
+    .meta div { font-size: 14px; }
+    .meta b { display: block; font-weight: 700; }
+    .meta span { color: var(--muted); }
+    section { padding: 80px 0; }
+    h2 {
+      font-family: "Noto Serif TC", serif;
+      font-size: 34px;
+      margin: 0 0 8px;
+      font-weight: 700;
+    }
+    .sub { color: var(--muted); margin: 0 0 36px; }
+    .about { display: grid; grid-template-columns: 1.15fr .85fr; gap: 56px; }
+    .about p { margin: 0 0 16px; }
+    .note {
+      background: var(--navy);
+      color: #fff;
+      padding: 32px 28px;
+    }
+    .note .label { color: #e7b7bd; font-size: 12px; letter-spacing: 1.4px; }
+    .note p { font-family: "Noto Serif TC", serif; font-size: 24px; line-height: 1.5; margin: 14px 0 22px; }
+    .note small { color: #c9d3e0; }
+    .shows { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--line); }
+    .show { padding: 22px 8px 22px 0; border-bottom: 1px solid var(--line); }
+    .show:nth-child(odd) { padding-right: 28px; }
+    .show:nth-child(even) { padding-left: 28px; border-left: 1px solid var(--line); }
+    .show b { display: block; font-size: 17px; }
+    .show span { color: var(--muted); font-size: 14px; }
+    .channels { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); border: 1px solid var(--line); }
+    .channel { background: #fff; padding: 28px; }
+    .channel:hover { background: var(--paper); }
+    .channel b { display: block; font-size: 18px; }
+    .channel span { color: var(--muted); font-size: 14px; }
+
+    .videos { display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px; }
+    .feature { background: #0e2240; color: #fff; }
+    .feature img, .vcard img { width: 100%; display: block; aspect-ratio: 16/9; object-fit: cover; background: #111; }
+    .feature div, .vcard div { padding: 16px 16px 18px; }
+    .feature b, .vcard b { display: block; font-size: 17px; }
+    .feature span, .vcard span { color: #c9d3e0; font-size: 13px; }
+    .vlist { display: grid; gap: 12px; }
+    .vcard { display: grid; grid-template-columns: 148px 1fr; background: #fff; border: 1px solid var(--line); }
+    .vcard span { color: var(--muted); }
+    @media (max-width: 760px) {
+      .videos, .vcard { grid-template-columns: 1fr; }
+    }
+    footer { border-top: 1px solid var(--line); padding: 26px 0 40px; color: var(--muted); font-size: 13px; }
+    .foot { display: flex; justify-content: space-between; gap: 12px; }
+    @media (max-width: 760px) {
+      .nav-links a:not(.enter) { display: none; }
+      .about, .channels, .meta { grid-template-columns: 1fr; display: grid; }
+      .shows { grid-template-columns: 1fr; }
+      .show:nth-child(even) { padding-left: 0; border-left: 0; }
+      .hero { padding: 56px 0 48px; }
+      .meta { gap: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="/">
+        <img src="/logo-modified.png" alt="Puiching TV">
+        <div><b>Puiching TV</b><span>澳門培正中學</span></div>
+      </a>
+      <nav class="nav-links">
+        <a href="#about">關於</a>
+        <a href="#shows">節目</a>
+        <a href="#videos">影片</a>
+        <a href="#watch">收看</a>
+        <a class="enter" href="/app/">進入系統</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" style="padding-bottom:72px;">
+      <div class="wrap">
+        <div class="rule"></div>
+        <p class="eyebrow">PUICHING MIDDLE SCHOOL · CAMPUS TELEVISION</p>
+        <h1>澳門培正中學<br>校園電視台</h1>
+        <p class="lead">Puiching TV 由老師指導、同學製作。我們用影片記錄校園裡的人與事，也走出校門，看這座城市。</p>
+        <div class="actions">
+          <a class="btn btn-dark" href="https://www.youtube.com/@puichingtv_pctv" target="_blank" rel="noopener">YouTube</a>
+          <a class="btn btn-line" href="https://www.facebook.com/puichingtv/" target="_blank" rel="noopener">Facebook</a>
+          <a class="btn btn-line" href="/app/">成員系統</a>
+        </div>
+        <div class="meta">
+          <div><b>學生製作</b><span>策劃、拍攝、剪接</span></div>
+          <div><b>校園與城市</b><span>校內活動與澳門故事</span></div>
+          <div><b>公開發佈</b><span>IG、YouTube 與澳廣視</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="about">
+      <div class="wrap about">
+        <div>
+          <h2>關於</h2>
+          <p>Puiching TV，簡稱 PCTV，是澳門培正中學的校園電視台。電視台由中文科「學以致用」課程發展而來，現由老師統籌，同學負責製作。</p>
+          <p>一條片從構思、採訪、拍攝、剪接到上架，都在校園裡完成。製作本身是學習：學會把一件事講清楚，也學會跟別人合作。</p>
+          <p>除了校內發佈，部分節目會在澳廣視播出，讓校園的聲音走到校門以外。</p>
+        </div>
+        <aside class="note">
+          <div class="label">PUI CHING TV</div>
+          <p>做好一條片，是把一件事講清楚，把一個人記下來。</p>
+          <small>澳門培正中學 · 校園電視台</small>
+        </aside>
+      </div>
+    </section>
+
+    <section id="shows" style="background:var(--paper);">
+      <div class="wrap">
+        <h2>節目</h2>
+        <p class="sub">固定欄目與校園專題，由同學輪流製作。</p>
+        <div class="shows">
+          <div class="show"><b>小城遊記</b><span>走出校園，看澳門的街、人和事。</span></div>
+          <div class="show"><b>培正 Talkshow</b><span>對談老師、同學與嘉賓。</span></div>
+          <div class="show"><b>講呢啲</b><span>為了校園，講一講眼前的事。</span></div>
+          <div class="show"><b>紅藍檔案</b><span>紀錄校內人物與重要時刻。</span></div>
+          <div class="show"><b>走進中華大觀園</b><span>文化、節慶與傳統。</span></div>
+          <div class="show"><b>1分鐘就有60秒過去</b><span>短片，把一件事講完。</span></div>
+        </div>
+      </div>
+    </section>
+
+    
+    <section id="videos">
+      <div class="wrap">
+        <h2>影片推薦</h2>
+        <p class="sub">從公開節目中選出的幾條，可直接觀看。</p>
+        <div class="videos">
+          <a class="feature" href="https://www.youtube.com/watch?v=xeHZs3sgVcU" target="_blank" rel="noopener">
+            <img src="https://img.youtube.com/vi/xeHZs3sgVcU/hqdefault.jpg" alt="小城遊記 沙梨頭街市篇">
+            <div><b>小城遊記 · 沙梨頭街市篇</b><span>走出校園，看澳門的街市</span></div>
+          </a>
+          <div class="vlist">
+            <a class="vcard" href="https://www.youtube.com/watch?v=Gv7zxL--Jnc" target="_blank" rel="noopener">
+              <img src="https://img.youtube.com/vi/Gv7zxL--Jnc/hqdefault.jpg" alt="走進中華文化大觀園">
+              <div><b>走進中華文化大觀園 · 新年篇</b><span>節慶與傳統</span></div>
+            </a>
+            <a class="vcard" href="https://www.youtube.com/watch?v=1RxqKUwNrFY" target="_blank" rel="noopener">
+              <img src="https://img.youtube.com/vi/1RxqKUwNrFY/hqdefault.jpg" alt="培正 Talkshow">
+              <div><b>培正 Talkshow · 抗戰勝利80周年</b><span>對談特別篇</span></div>
+            </a>
+            <a class="vcard" href="https://www.youtube.com/watch?v=b3ryeDcnkyE" target="_blank" rel="noopener">
+              <img src="https://img.youtube.com/vi/b3ryeDcnkyE/hqdefault.jpg" alt="講呢啲">
+              <div><b>講呢啲 · 第十八集</b><span>為了校園，講呢啲</span></div>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="watch">
+      <div class="wrap">
+        <h2>收看</h2>
+        <p class="sub">公開節目可在以下平台觀看。</p>
+        <div class="channels">
+          <a class="channel" href="https://www.youtube.com/@puichingtv_pctv" target="_blank" rel="noopener">
+            <b>YouTube</b>
+            <span>完整節目與過往作品</span>
+          </a>
+          <a class="channel" href="https://www.facebook.com/puichingtv/" target="_blank" rel="noopener">
+            <b>Facebook</b>
+            <span>最新發佈與校園更新</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot">
+      <div>Puiching TV · 澳門培正中學校園電視台</div>
+      <a href="/app/">成員系統</a>
+    </div>
+  </footer>
+</body>
+</html>
