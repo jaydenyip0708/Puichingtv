@@ -724,6 +724,18 @@
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: none; }
     }
+
+    .dw-card { background:#fff; border:1px solid #e6ebf2; border-radius:14px; padding:14px; margin-bottom:10px; }
+    .dw-title { font-weight:700; font-size:16px; margin-bottom:10px; }
+    .dw-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px 12px; }
+    .dw-grid span { display:block; color:#64748b; font-size:12px; }
+    .dw-grid b { font-size:14px; font-weight:600; }
+    .dw-links { display:flex; gap:8px; margin-top:12px; }
+    .dw-link { border:1px solid #10243f; color:#10243f; border-radius:8px; padding:6px 10px; font-size:13px; }
+    .dw-muted { color:#94a3b8; font-size:13px; }
+    .dw-assign { display:flex; gap:8px; margin-top:12px; align-items:center; }
+    .dw-assign select { flex:1; }
+    .dw-assign button { background:#10243f; color:#fff; border:0; border-radius:8px; padding:8px 12px; }
     .assign-row { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
     .assign-row select { flex: 1; }
     .bottom-nav-btn.active {
@@ -835,6 +847,18 @@
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: none; }
     }
+
+    .dw-card { background:#fff; border:1px solid #e6ebf2; border-radius:14px; padding:14px; margin-bottom:10px; }
+    .dw-title { font-weight:700; font-size:16px; margin-bottom:10px; }
+    .dw-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px 12px; }
+    .dw-grid span { display:block; color:#64748b; font-size:12px; }
+    .dw-grid b { font-size:14px; font-weight:600; }
+    .dw-links { display:flex; gap:8px; margin-top:12px; }
+    .dw-link { border:1px solid #10243f; color:#10243f; border-radius:8px; padding:6px 10px; font-size:13px; }
+    .dw-muted { color:#94a3b8; font-size:13px; }
+    .dw-assign { display:flex; gap:8px; margin-top:12px; align-items:center; }
+    .dw-assign select { flex:1; }
+    .dw-assign button { background:#10243f; color:#fff; border:0; border-radius:8px; padding:8px 12px; }
     .assign-row { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
     .assign-row select { flex: 1; }
     .bottom-nav-btn.active {
@@ -3552,25 +3576,27 @@
       if (!role.isLeader && !role.isMember) { section.style.display = "none"; return; }
       section.style.display = "";
       var projects = (globalProjectsData || []).filter(function(p) { return p.normalStatus !== "不發佈"; });
+      var list = role.isLeader ? projects : projects.filter(function(p) { return p.coverDesigner === name; });
+      box.innerHTML = list.length ? list.map(function(p) {
+        var video = (p.driveUrl && p.driveUrl !== "#") ? '<a class="dw-link" href="' + p.driveUrl + '" target="_blank">開啟影片</a>' : '<span class="dw-muted">未有影片連結</span>';
+        var cover = (p.coverUrl) ? '<a class="dw-link" href="' + p.coverUrl + '" target="_blank">開啟封面</a>' : '<span class="dw-muted">未有封面</span>';
+        var assign = role.isLeader ? '<div class="dw-assign"><select id="assign-' + p.rowIndex + '"></select><button type="button" onclick="assignCover(' + p.rowIndex + ')">分配</button></div>' : '';
+        return '<div class="dw-card"><div class="dw-title">' + (p.title || "未命名") + '</div><div class="dw-grid"><div><span>負責人</span><b>' + (p.leader || "未指定") + '</b></div><div><span>剪接師</span><b>' + (p.editor || "未指定") + '</b></div><div><span>預計交片日</span><b>' + (p.normalTargetDate || "未定") + '</b></div><div><span>封面設計</span><b>' + (p.coverDesigner || "未指定") + '</b></div></div><div class="dw-links">' + video + cover + '</div>' + assign + '</div>';
+      }).join("") : '<div class="me-empty">' + (role.isLeader ? "暫時沒有可分配的專案" : "暫時沒有分配給你的封面") + '</div>';
       if (role.isLeader) {
-        var names = designerNames();
-        box.innerHTML = projects.length ? projects.map(function(p) {
-          var options = '<option value="">未指定</option>' + names.map(function(n) {
-            return '<option value="' + n + '"' + (p.coverDesigner === n ? ' selected' : '') + '>' + n + '</option>';
-          }).join("");
-          return '<div class="me-item"><div class="me-item-name">' + (p.title || "未命名") + '</div><div class="me-item-sub">' + (p.coverDesigner || "未指定") + (p.coverUrl ? " · 已有連結" : "") + '</div><div class="assign-row"><select id="assign-' + p.rowIndex + '">' + options + '</select><button type="button" class="btn btn-sm btn-dark" onclick="assignCover(' + p.rowIndex + ')">分配</button></div></div>';
-        }).join("") : '<div class="me-empty">暫時沒有可分配的專案</div>';
-      } else {
-        var mine = projects.filter(function(p) { return p.coverDesigner === name; });
-        box.innerHTML = mine.length ? mine.map(function(p) {
-          return '<div class="me-item"><div class="me-item-name">' + (p.title || "未命名") + '</div><div class="me-item-sub">' + (p.normalStatus || "") + (p.coverUrl ? " · 已交封面" : " · 未交封面") + '</div></div>';
-        }).join("") : '<div class="me-empty">暫時沒有分配給你的封面</div>';
+        designerNames().forEach(function() {});
+        list.forEach(function(p) {
+          initSearchableSelect("assign-" + p.rowIndex, designerNames(), "未指定");
+          if (p.coverDesigner && choicesInstances["assign-" + p.rowIndex]) {
+            try { choicesInstances["assign-" + p.rowIndex].setChoiceByValue(p.coverDesigner); } catch (e) {}
+          }
+        });
       }
     }
     function assignCover(rowIndex) {
       var item = (globalProjectsData || []).find(function(p) { return p.rowIndex == rowIndex; });
       if (!item) return;
-      var designer = document.getElementById("assign-" + rowIndex).value;
+      var designer = selectedValue("assign-" + rowIndex);
       startLoading("正在分配...");
       callAppsScript("updateVersionProgress", actorPayload({
         rowIndex: rowIndex,
