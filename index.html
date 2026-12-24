@@ -680,6 +680,29 @@
       stroke-linecap: round;
       stroke-linejoin: round;
     }
+    .me-fold {
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #eef2f7;
+      border: 1px solid #d7dee8;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+    .me-fold span {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #10243f;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
     .bottom-nav-btn.active {
       color: #0f172a;
     }
@@ -744,6 +767,29 @@
     @keyframes adminFadeIn {
       from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
+    }
+    .me-fold {
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #eef2f7;
+      border: 1px solid #d7dee8;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+    .me-fold span {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #10243f;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
     }
     .bottom-nav-btn.active {
       color: #0f172a !important;
@@ -3778,16 +3824,16 @@
         </div>
       </div>
       <div class="me-section">
-        <div class="me-title" onclick="toggleMeSection(this)" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;">我的拍攝 <span>▾</span></div>
-        <div id="profileActivities"></div>
+        <div class="me-title me-fold" onclick="toggleMeSection(this)">我的拍攝 <span>▸</span></div>
+        <div id="profileActivities" style="display:none;"></div>
       </div>
       <div class="me-section">
-        <div class="me-title" onclick="toggleMeSection(this)" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;">我的公假 <span>▾</span></div>
-        <div id="profileLeave"></div>
+        <div class="me-title me-fold" onclick="toggleMeSection(this)">我的公假 <span>▸</span></div>
+        <div id="profileLeave" style="display:none;"></div>
       </div>
       <div class="me-section">
-        <div class="me-title" onclick="toggleMeSection(this)" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;">我的專案 <span>▾</span></div>
-        <div id="profileProjects"></div>
+        <div class="me-title me-fold" onclick="toggleMeSection(this)">我的專案 <span>▸</span></div>
+        <div id="profileProjects" style="display:none;"></div>
       </div>
       <button type="button" class="me-logout" onclick="openRedBlue()" style="background:#10243f;color:#fff;border-color:#10243f;margin-bottom:10px;">第八屆紅藍舞台</button>
       <button type="button" class="me-logout" onclick="logoutUser()">登出</button>
