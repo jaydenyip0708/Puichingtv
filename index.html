@@ -702,7 +702,30 @@
       align-items: center;
       justify-content: center;
       font-size: 14px;
+      transition: transform .25s ease;
     }
+    .me-body {
+      overflow: hidden;
+      max-height: 0;
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: max-height .32s ease, opacity .28s ease, transform .28s ease;
+    }
+    .me-body.open {
+      max-height: 2400px;
+      opacity: 1;
+      transform: none;
+    }
+    .me-item { animation: meIn .28s ease both; }
+    .me-item:nth-child(2) { animation-delay: .04s; }
+    .me-item:nth-child(3) { animation-delay: .08s; }
+    .me-item:nth-child(4) { animation-delay: .12s; }
+    @keyframes meIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: none; }
+    }
+    .assign-row { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
+    .assign-row select { flex: 1; }
     .bottom-nav-btn.active {
       color: #0f172a;
     }
@@ -790,7 +813,30 @@
       align-items: center;
       justify-content: center;
       font-size: 14px;
+      transition: transform .25s ease;
     }
+    .me-body {
+      overflow: hidden;
+      max-height: 0;
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: max-height .32s ease, opacity .28s ease, transform .28s ease;
+    }
+    .me-body.open {
+      max-height: 2400px;
+      opacity: 1;
+      transform: none;
+    }
+    .me-item { animation: meIn .28s ease both; }
+    .me-item:nth-child(2) { animation-delay: .04s; }
+    .me-item:nth-child(3) { animation-delay: .08s; }
+    .me-item:nth-child(4) { animation-delay: .12s; }
+    @keyframes meIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: none; }
+    }
+    .assign-row { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
+    .assign-row select { flex: 1; }
     .bottom-nav-btn.active {
       color: #0f172a !important;
     }
@@ -1798,10 +1844,13 @@
     function toggleMeSection(titleEl) {
       var body = titleEl.nextElementSibling;
       if (!body) return;
-      var open = body.style.display !== "none";
-      body.style.display = open ? "none" : "";
+      var open = body.classList.contains("open");
+      body.classList.toggle("open", !open);
       var mark = titleEl.querySelector("span");
-      if (mark) mark.textContent = open ? "▸" : "▾";
+      if (mark) {
+        mark.textContent = open ? "▸" : "▾";
+        mark.style.transform = open ? "" : "rotate(90deg)";
+      }
     }
     function playPanel(panel) {
       if (!panel) return;
@@ -3484,6 +3533,63 @@
           return '<div class="me-item' + (published ? ' past' : '') + '"><div class="me-item-name">' + (p.title || "未命名") + '</div><div class="me-item-sub">' + role + " · " + (p.normalStatus || "") + '</div></div>';
         }).join("") : '<div class="me-empty">暫時沒有你的專案</div>';
       }
+      renderDesignWork(name);
+    }
+
+    function currentDesignRole(name) {
+      var me = (designersList || []).find(function(d) { return (d.name || d) === name; });
+      var role = me ? (me.role || "") : "";
+      return {
+        isLeader: currentUserIsAdmin || role.indexOf("組長") !== -1,
+        isMember: role.indexOf("設計組") !== -1
+      };
+    }
+    function renderDesignWork(name) {
+      var section = document.getElementById("profileDesignSection");
+      var box = document.getElementById("profileDesign");
+      if (!section || !box) return;
+      var role = currentDesignRole(name);
+      if (!role.isLeader && !role.isMember) { section.style.display = "none"; return; }
+      section.style.display = "";
+      var projects = (globalProjectsData || []).filter(function(p) { return p.normalStatus !== "不發佈"; });
+      if (role.isLeader) {
+        var names = designerNames();
+        box.innerHTML = projects.length ? projects.map(function(p) {
+          var options = '<option value="">未指定</option>' + names.map(function(n) {
+            return '<option value="' + n + '"' + (p.coverDesigner === n ? ' selected' : '') + '>' + n + '</option>';
+          }).join("");
+          return '<div class="me-item"><div class="me-item-name">' + (p.title || "未命名") + '</div><div class="me-item-sub">' + (p.coverDesigner || "未指定") + (p.coverUrl ? " · 已有連結" : "") + '</div><div class="assign-row"><select id="assign-' + p.rowIndex + '">' + options + '</select><button type="button" class="btn btn-sm btn-dark" onclick="assignCover(' + p.rowIndex + ')">分配</button></div></div>';
+        }).join("") : '<div class="me-empty">暫時沒有可分配的專案</div>';
+      } else {
+        var mine = projects.filter(function(p) { return p.coverDesigner === name; });
+        box.innerHTML = mine.length ? mine.map(function(p) {
+          return '<div class="me-item"><div class="me-item-name">' + (p.title || "未命名") + '</div><div class="me-item-sub">' + (p.normalStatus || "") + (p.coverUrl ? " · 已交封面" : " · 未交封面") + '</div></div>';
+        }).join("") : '<div class="me-empty">暫時沒有分配給你的封面</div>';
+      }
+    }
+    function assignCover(rowIndex) {
+      var item = (globalProjectsData || []).find(function(p) { return p.rowIndex == rowIndex; });
+      if (!item) return;
+      var designer = document.getElementById("assign-" + rowIndex).value;
+      startLoading("正在分配...");
+      callAppsScript("updateVersionProgress", actorPayload({
+        rowIndex: rowIndex,
+        versionType: "normal",
+        status: item.normalStatus || "",
+        notes: item.notes || "",
+        leader: item.leader || "",
+        editor: item.editor || "",
+        normalTargetDate: item.normalTargetDate || "",
+        tdmTargetDate: null,
+        driveUrl: item.driveUrl || "",
+        coverDesigner: designer,
+        coverUrl: item.coverUrl || ""
+      })).then(function(res) {
+        finishLoading();
+        if (!res || res.success === false) { alert((res && res.message) || "分配失敗"); return; }
+        item.coverDesigner = designer;
+        renderDesignWork((readLoginSession() || {}).name || "");
+      }).catch(function(err) { finishLoading(); alert("分配失敗：" + err); });
     }
 
     function openActivityPanel() {
@@ -3823,17 +3929,21 @@
           <div class="me-email" id="profileEmail"></div>
         </div>
       </div>
+      <div class="me-section" id="profileDesignSection" style="display:none;">
+        <div class="me-title me-fold" onclick="toggleMeSection(this)">設計工作 <span>▸</span></div>
+        <div class="me-body" id="profileDesign"></div>
+      </div>
       <div class="me-section">
         <div class="me-title me-fold" onclick="toggleMeSection(this)">我的拍攝 <span>▸</span></div>
-        <div id="profileActivities" style="display:none;"></div>
+        <div class="me-body" id="profileActivities"></div>
       </div>
       <div class="me-section">
         <div class="me-title me-fold" onclick="toggleMeSection(this)">我的公假 <span>▸</span></div>
-        <div id="profileLeave" style="display:none;"></div>
+        <div class="me-body" id="profileLeave"></div>
       </div>
       <div class="me-section">
         <div class="me-title me-fold" onclick="toggleMeSection(this)">我的專案 <span>▸</span></div>
-        <div id="profileProjects" style="display:none;"></div>
+        <div class="me-body" id="profileProjects"></div>
       </div>
       <button type="button" class="me-logout" onclick="openRedBlue()" style="background:#10243f;color:#fff;border-color:#10243f;margin-bottom:10px;">第八屆紅藍舞台</button>
       <button type="button" class="me-logout" onclick="logoutUser()">登出</button>
