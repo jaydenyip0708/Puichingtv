@@ -1,0 +1,1 @@
+document.getElementById('root').innerHTML="<div class=\"box\">\n    <p class=\"code\">404</p>\n    <h1>\u627e\u4e0d\u5230\u9019\u500b\u9801\u9762</h1>\n    <p>\u7db2\u5740\u4e0d\u6b63\u78ba\uff0c\u6216\u9019\u500b\u9801\u9762\u5df2\u7d93\u79fb\u8d70\u3002</p>\n    <a href=\"/\">\u8fd4\u56de Puiching TV</a>\n  </div>";
