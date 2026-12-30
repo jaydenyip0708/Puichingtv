@@ -2111,7 +2111,7 @@ const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwb3BYfL_OAtOsh
       if (!role.isLeader && !role.isMember) { section.style.display = "none"; return; }
       section.style.display = "";
       var projects = (globalProjectsData || []).filter(function(p) { return p.normalStatus !== "不發佈"; });
-      var list = role.isLeader ? projects : projects.filter(function(p) { return p.coverDesigner === name; });
+      var list = (role.isLeader ? projects : projects.filter(function(p) { return p.coverDesigner === name; })).slice().sort(function(a, b) { var da = String(a.normalTargetDate || ""); var db = String(b.normalTargetDate || ""); if (!da && !db) return 0; if (!da) return 1; if (!db) return -1; return db.localeCompare(da); });
       box.innerHTML = list.length ? list.map(function(p) {
         var video = (p.driveUrl && p.driveUrl !== "#") ? '<a class="dw-link" href="' + p.driveUrl + '" target="_blank">開啟影片</a>' : '<span class="dw-muted">未有影片連結</span>';
         var cover = (p.coverUrl) ? '<a class="dw-link" href="' + p.coverUrl + '" target="_blank">開啟封面</a>' : '<span class="dw-muted">未有封面</span>';
