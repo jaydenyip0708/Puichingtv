@@ -311,13 +311,29 @@ const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwb3BYfL_OAtOsh
     }
 
     function refreshCabinet(email, name) {
-      var token = ((readLoginSession() || {}).token) || "";
-      fetch(APPS_SCRIPT_URL + "?action=checkCabinet&token=" + encodeURIComponent(token))
+      var session = readLoginSession() || {};
+      var token = session.token || "";
+      fetch(APPS_SCRIPT_URL + "?action=checkCabinet&token=" + encodeURIComponent(token) + "&email=" + encodeURIComponent(email || session.email || "") + "&name=" + encodeURIComponent(name || session.name || ""))
         .then(function(r) { return r.json(); })
         .then(function(res) {
           window.currentUserIsCabinet = !!(res && res.isCabinet);
           applyCabinetUI();
-        }).catch(function() {});
+          if (!window.currentUserIsCabinet && !token) requestCabinetToken(email, name);
+        }).catch(function() { applyCabinetUI(); });
+    }
+
+    function requestCabinetToken(email, name) {
+      if (!window.google || !google.accounts || !google.accounts.oauth2) return;
+      var client = google.accounts.oauth2.initTokenClient({
+        client_id: GOOGLE_CLIENT_ID,
+        scope: "openid email profile",
+        callback: function(tokenResponse) {
+          if (!tokenResponse || !tokenResponse.access_token) return;
+          saveLoginSession(email || (readLoginSession() || {}).email, name || (readLoginSession() || {}).name, tokenResponse.access_token);
+          refreshCabinet(email, name);
+        }
+      });
+      client.requestAccessToken({ prompt: "" });
     }
 
     function applyCabinetUI() {
@@ -332,7 +348,7 @@ const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwb3BYfL_OAtOsh
       var sideAct = document.getElementById("sideActivityBtn");
       if (sideAct) sideAct.style.display = "";
       var leftAct = document.getElementById("leftActivityBtn");
-      if (leftAct) { leftAct.classList.toggle("d-none", !currentUserIsAdmin); leftAct.style.display = currentUserIsAdmin ? "block" : "none"; }
+      if (leftAct) { leftAct.classList.remove("d-none"); leftAct.style.display = "block"; }
       var addBtn = document.querySelector(".act-add");
       if (addBtn) addBtn.style.display = currentUserIsAdmin ? "" : "none";
     }
@@ -538,15 +554,15 @@ const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwb3BYfL_OAtOsh
             var bottomBtn = document.getElementById("bottomAdminBtn");
             if (bottomBtn) bottomBtn.style.display = currentUserIsAdmin ? "flex" : "none";
             var actBtn = document.getElementById("bottomActivityBtn");
-            if (actBtn) actBtn.style.display = currentUserIsAdmin ? "flex" : "none";
+            if (actBtn) actBtn.style.display = "flex";
             var leftAct = document.getElementById("leftActivityBtn");
-            if (leftAct) { leftAct.classList.toggle("d-none", !currentUserIsAdmin); leftAct.style.display = currentUserIsAdmin ? "block" : "none"; }
+            if (leftAct) { leftAct.classList.remove("d-none"); leftAct.style.display = "block"; }
             var ham = document.getElementById("hamburgerBtn");
             if (ham) ham.classList.remove("d-none");
             var sideAdm = document.getElementById("sideAdminBtn");
             var sideAct = document.getElementById("sideActivityBtn");
             if (sideAdm) sideAdm.style.display = currentUserIsAdmin ? "" : "none";
-            if (sideAct) sideAct.style.display = currentUserIsAdmin ? "" : "none";
+            if (sideAct) sideAct.style.display = "";
           }
           // 拍攝活動資料（若為 Admin）
           if (data.activities) {
@@ -605,15 +621,15 @@ const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwb3BYfL_OAtOsh
           var bottomBtn = document.getElementById("bottomAdminBtn");
           if (bottomBtn) bottomBtn.style.display = currentUserIsAdmin ? "flex" : "none";
             var actBtn = document.getElementById("bottomActivityBtn");
-            if (actBtn) actBtn.style.display = currentUserIsAdmin ? "flex" : "none";
+            if (actBtn) actBtn.style.display = "flex";
             var leftAct = document.getElementById("leftActivityBtn");
-            if (leftAct) { leftAct.classList.toggle("d-none", !currentUserIsAdmin); leftAct.style.display = currentUserIsAdmin ? "block" : "none"; }
+            if (leftAct) { leftAct.classList.remove("d-none"); leftAct.style.display = "block"; }
             var ham = document.getElementById("hamburgerBtn");
             if (ham) ham.classList.remove("d-none");
             var sideAdm = document.getElementById("sideAdminBtn");
             var sideAct = document.getElementById("sideActivityBtn");
             if (sideAdm) sideAdm.style.display = currentUserIsAdmin ? "" : "none";
-            if (sideAct) sideAct.style.display = currentUserIsAdmin ? "" : "none";
+            if (sideAct) sideAct.style.display = "";
           finishLoading();
         })
         .withFailureHandler(function(err) {
