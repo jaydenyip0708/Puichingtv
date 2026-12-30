@@ -498,7 +498,7 @@ const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwb3BYfL_OAtOsh
             if (!loadStarted) startInitialLoad();
             goNextAfterLogin();
           } else {
-            setLoginMsg("沒有權限（" + email + "）", true);
+            setLoginMsg("沒有權限：" + email + " 不在成員或內閣名單", true);
           }
         })
         .catch(function(err) {
