@@ -2254,7 +2254,7 @@ const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwb3BYfL_OAtOsh
           + '<div class="act-titles"><div class="act-item">' + (a.item || "未填項目") + '</div>'
           + '<div class="act-name">' + (a.name || "未命名") + '</div></div>'
           + '<div class="act-actions">' + actions + '</div></div>'
-          + (a.notes ? '<div class="act-notes">' + a.notes + '</div>' : '')
+          + '<div class="act-notes"><span>備註</span>' + (a.notes || "—") + '</div>'
                     + '<div class="act-slots">' + slotsHtml + '</div>'
           + '</article>';
       }).join("");
@@ -2461,7 +2461,7 @@ const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwb3BYfL_OAtOsh
     function deleteActivityItem(rowIndex) {
       if (!confirm("確定刪除這筆拍攝活動？")) return;
       startLoading("正在刪除...");
-      callAppsScript("deleteActivity", rowIndex).then(function(res) {
+      callAppsScript("deleteActivity", actorPayload({ rowIndex: rowIndex })).then(function(res) {
         finishLoading();
         alert(res && res.message ? res.message : "完成");
         if (res && res.success) loadActivities();
